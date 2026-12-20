@@ -1,137 +1,123 @@
-![](./public/og-image.png)
+# NewsNow Signal
 
-English | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md)
+**A daily signal board: read the day's AI and finance signals in one screen — then drag the board into the order you want.**
 
-> [!NOTE]
-> NewsNext, the next gen of NewsNow, is coming soon, join the [waitlist](https://tally.so/r/yPBBYg).
+English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
-**_Elegant reading of real-time and hottest news_**
+![NewsNow Signal AI board in dark theme](./docs/screenshots/ai-board-dark.png)
+
+NewsNow Signal aggregates dozens of live feeds into a single grid where **one feed is one card and one card is one color**. Instead of opening a dozen aggregator tabs every morning, you open one page and see what actually changed today — already grouped into **AI / Finance / Other**, already trimmed to the newest items, already laid out in a grid that fits your screen.
+
+It is a working read-first surface, not a firehose: the point is to scan the day in a minute, not to scroll forever.
 
 ## Features
 
-- Clean and elegant UI design for optimal reading experience
-- Real-time updates on trending news
-- GitHub OAuth login with data synchronization
-- 30-minute default cache duration (logged-in users can force refresh)
-- Adaptive scraping interval (minimum 2 minutes) based on source update frequency to optimize resource usage and prevent IP bans
-- support MCP server
+- **Multi-feed aggregation** — dozens of AI, finance, and general-interest feeds fetched server-side and cached, so the board loads fast instead of hitting every site on every visit.
+- **Latest 10 items per feed** — each card is capped at the 10 freshest entries of its source (`SOURCE_ITEM_LIMIT`), so a card stays a summary of the source rather than a feed dump.
+- **One monochrome hue per feed** — each source gets its own stable color, derived from its id, so you recognize a feed by its block before you read its name.
+- **Drag to reorder** — grab the handle on a card and move it; the order persists locally and you can also drag a card across boards.
+- **Auto-fill responsive grid** — the grid follows the container width (`auto-fill`, 276px minimum column): 4 columns at 1280px, fewer on narrow screens, more when the window is zoomed out.
+- **Light and dark themes** — a full second palette, readable at night, toggleable from the top bar.
+- **Three category boards** — AI, Finance, and Other in the top navigation; every other entry point stays behind **More**.
+- **Add and manage feeds** — from the **More** dialog you can search feeds, assign each one to a board, or take it off the board entirely.
+- **Per-feed and per-board refresh** — refresh one card or the whole board, with progress shown while it runs.
+- **Narrow-screen ready** — a single readable column on phones.
+
+## Screenshots
+
+| AI board | Finance board |
+| :---: | :---: |
+| ![AI board, dark theme](./docs/screenshots/ai-board-dark.png) | ![Finance board, dark theme](./docs/screenshots/finance-board-dark.png) |
+
+| Other board | Source manager |
+| :---: | :---: |
+| ![Other board, dark theme](./docs/screenshots/other-board-dark.png) | ![Source manager, dark theme](./docs/screenshots/source-manager-dark.png) |
+
+| Light theme | Mobile |
+| :---: | :---: |
+| ![AI board, light theme](./docs/screenshots/ai-board-light.png) | ![AI board on mobile](./docs/screenshots/ai-board-mobile-dark.png) |
+
+<details>
+<summary>More screenshots</summary>
+
+| Finance board, light theme | Other board, light theme |
+| :---: | :---: |
+| ![Finance board, light theme](./docs/screenshots/finance-board-light.png) | ![Other board, light theme](./docs/screenshots/other-board-light.png) |
+
+| Source manager, light theme | Loading state |
+| :---: | :---: |
+| ![Source manager, light theme](./docs/screenshots/source-manager-light.png) | ![Loading state](./docs/screenshots/ai-board-loading-dark.png) |
+
+</details>
+
+## Quick start
+
+**Requirements:** Node.js 24. The bundled `better-sqlite3` ships prebuilt binaries for the Node 24 ABI; on newer major versions the native module has to compile from source.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open **http://localhost:5173/**.
+
+`npm run dev` is not just `vite dev` — it first runs the `presource` script:
 
 ```json
-{
-  "mcpServers": {
-    "newsnow": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "newsnow-mcp-server"
-      ],
-      "env": {
-        "BASE_URL": "https://newsnow.busiyi.world"
-      }
-    }
-  }
-}
-```
-You can change the `BASE_URL` to your own domain.
-
-## Deployment
-
-### Basic Deployment
-
-For deployments without login and caching:
-
-1. Fork this repository
-2. Import to platforms like Cloudflare Page or Vercel
-
-### Cloudflare Page Configuration
-
-- Build command: `pnpm run build`
-- Output directory: `dist/output/public`
-
-### GitHub OAuth Setup
-
-1. [Create a GitHub App](https://github.com/settings/applications/new)
-2. No special permissions required
-3. Set callback URL to: `https://your-domain.com/api/oauth/github` (replace `your-domain` with your actual domain)
-4. Obtain Client ID and Client Secret
-
-### Environment Variables
-
-Refer to `example.env.server`. For local development, rename it to `.env.server` and configure:
-
-```env
-# Github Client ID
-G_CLIENT_ID=
-# Github Client Secret
-G_CLIENT_SECRET=
-# JWT Secret, usually the same as Client Secret
-JWT_SECRET=
-# Initialize database, must be set to true on first run, can be turned off afterward
-INIT_TABLE=true
-# Whether to enable cache
-ENABLE_CACHE=true
+"dev": "npm run presource && cross-env NODE_OPTIONS=--use-env-proxy vite dev"
 ```
 
-### Database Support
+`presource` (`tsx ./scripts/favicon.ts && tsx ./scripts/source.ts`) fetches source metadata, regenerates `shared/sources.json` and `shared/updated-sources.ts`, and writes the site favicons — so the source list is rebuilt from the live registry on every dev start. The dev server then serves the app on port **5173**.
 
-Supported database connectors: https://db0.unjs.io/connectors
-**Cloudflare D1 Database** is recommended.
+The repository also ships a `pnpm-lock.yaml`; `pnpm install && pnpm dev` works the same way.
 
-1. Create D1 database in Cloudflare Worker dashboard
-2. Configure database_id and database_name in wrangler.toml
-3. If wrangler.toml doesn't exist, rename example.wrangler.toml and modify configurations
-4. Changes will take effect on next deployment
+> The dev script sets `--use-env-proxy`, so `HTTP_PROXY` / `HTTPS_PROXY` are honoured. A feed that times out behind a restricted network usually fails for network reasons, not code reasons.
 
-### Docker Deployment
+### Optional environment file
 
-In project root directory:
+Copy `example.env.server` to `.env.server` if you want caching, GitHub login, or a database:
 
-```sh
-docker compose up
+```bash
+cp example.env.server .env.server
 ```
 
-You can also set Environment Variables in `docker-compose.yml`.
+Without credentials the board still works — login and caching are simply disabled.
 
-## Development
+## Managing feeds
 
-> [!Note]
-> Requires Node.js >= 20
+**In the app:** open **More** → search for a feed → assign it to **AI / Finance / Other**, or remove it from the board. Choices are stored locally in your browser.
 
-```sh
-corepack enable
-pnpm i
-pnpm dev
+**In code:** a feed has two halves — metadata in `shared/pre-sources.ts` and the fetch logic in `server/sources/<id>.ts`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full walkthrough.
+
+## Build and deploy
+
+```bash
+npm run build
 ```
 
-### Adding Data Sources
+Static output lands in `dist/output/public`, the server bundle in `dist/output/server`.
 
-Refer to `shared/sources` and `server/sources` directories. The project provides complete type definitions and a clean architecture.
-
-For detailed instructions on how to add new sources, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Docker:** `docker compose up` (see `docker-compose.yml`).
+- **Cloudflare Pages:** build command `npm run build`, output directory `dist/output/public`; copy `example.wrangler.toml` to `wrangler.toml` and fill in the D1 database id.
 
 ## Roadmap
 
-- Add **multi-language support** (English, Chinese, more to come).
-- Improve **personalization options** (category-based news, saved preferences).
-- Expand **data sources** to cover global news in multiple languages.
+- Rebrand the running UI (the in-app header still carries the upstream product name).
+- Scheduled cache warming, so the board is already fresh when you open it.
+- An AI processing layer over the fetched items.
 
-**_release when ready_**
-![](https://testmnbbs.oss-cn-zhangjiakou.aliyuncs.com/pic/20250328172146_rec_.gif?x-oss-process=base_webp)
+## Acknowledgements
 
-## Contributing
+NewsNow Signal is built on top of [**newsnext/newsnow**](https://github.com/newsnext/newsnow), the elegant news reader by **ourongxing**, used under its MIT license. The upstream MIT license text and original copyright notice are retained verbatim in [LICENSE](./LICENSE); the changes in this repository were made by [**doudoutiao**](https://github.com/doudoutiao).
 
-~~Contributions are welcome! Feel free to submit pull requests or create issues for feature requests and bug reports.~~
-
-The new version is coming soon and we will no longer accept contributions
-
-~~See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines on how to contribute, especially for adding new data sources.~~
+This repository is published independently as `newsnow-signal`, not as a fork of the upstream project.
 
 ## License
 
-[MIT](./LICENSE) © ourongxing
+[MIT](./LICENSE) — original copyright © 2024 ourongxing retained; modifications © 2026 doudoutiao.
 
-## Sponsorship
+## Localizations
 
-If you rely on this service, sponsorship is welcome to help it run for the long term. If you need customization or other help, you can also use the contact method below and include a note.
-
-![](./screenshots/reward.gif)
+- **English** — this file.
+- **简体中文** — [README.zh-CN.md](./README.zh-CN.md)
+- **日本語** — [README.ja-JP.md](./README.ja-JP.md) (points back to this English README).

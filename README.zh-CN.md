@@ -1,115 +1,123 @@
-![](./public/og-image.png)
+# NewsNow Signal
 
-[English](./README.md) | 简体中文 | [日本語](README.ja-JP.md)
+**每日信号台：一屏看完今天的 AI 与金融信号 —— 看完再拖成你想要的顺序。**
 
-***优雅地阅读实时热门新闻***
+English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
 
-> [!NOTE]
-> NewsNext（下一代 NewsNow）即将到来，快加入 [等待名单](https://tally.so/r/lbxxbo) 吧。
+![NewsNow Signal 深色主题的 AI 信号台](./docs/screenshots/ai-board-dark.png)
+
+NewsNow Signal 把几十个实时信源汇聚成一张网格，**一个信源一块卡片，一块卡片一种颜色**。早上不再逐个打开十几个聚合站点，而是一页看完今天真正发生变化的内容 —— 已按 **AI / 金融 / 其他** 归类，已裁到最新条目，已排成适合你屏幕的网格。
+
+它是一个「先读」的界面，不是信息瀑布：目标是**一分钟扫完一天**，而不是无限往下翻。
 
 ## 功能特性
-- 优雅的阅读界面设计，实时获取最新热点新闻
-- 支持 GitHub 登录及数据同步
-- 默认缓存时长为 30 分钟，登录用户可强制刷新获取最新数据
-- 根据内容源更新频率动态调整抓取间隔（最快每 2 分钟），避免频繁抓取导致 IP 被封禁
-- 支持 MCP server
 
-```json
-{
-  "mcpServers": {
-    "newsnow": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "newsnow-mcp-server"
-      ],
-      "env": {
-        "BASE_URL": "https://newsnow.busiyi.world"
-      }
-    }
-  }
-}
-```
+- **多信源聚合** —— 后端抓取并缓存几十个 AI、金融与综合信源，看板秒开，不用每次访问都去撞站点。
+- **每源最新 10 条** —— 每块卡片只保留该源最新的 10 条（`SOURCE_ITEM_LIMIT`），卡片是源摘要而不是信息流倾倒。
+- **每源单色相配色** —— 每个源按 id 派生一种稳定颜色，读名字之前就能先认出是哪块。
+- **拖拽排序** —— 抓住卡片上的手柄即可拖动，顺序保存在本地，也可以跨看板拖拽。
+- **auto-fill 自适应网格** —— 列数跟随容器宽度（`auto-fill`，最小列宽 276px）：1280px 下 4 列，窄屏自动降列，窗口缩小时自动增列。
+- **日夜双主题** —— 完整第二套配色，夜里可读，顶栏一键切换。
+- **三类看板导航** —— 顶栏只有 **AI / 金融 / 其他**，其余入口收进 **更多**。
+- **添加与管理信源** —— 在 **更多** 弹窗里搜索信源、把它归入某个看板，或从看板移出。
+- **单源与整板刷新** —— 可以只刷新一块卡片，也可以刷新整个看板，刷新过程有进度提示。
+- **窄屏可用** —— 手机上收成单列，可读不糊。
 
-你可以将 `BASE_URL` 修改为你的域名。
+## 截图
 
-## 部署指南
+| AI 信号台 | 金融信号台 |
+| :---: | :---: |
+| ![AI 信号台（深色）](./docs/screenshots/ai-board-dark.png) | ![金融信号台（深色）](./docs/screenshots/finance-board-dark.png) |
 
-### 基础部署
-无需登录和缓存功能时，可直接部署至 Cloudflare Pages 或 Vercel：
-1. Fork 本仓库
-2. 导入至目标平台
+| 综合信号台 | 信源管理 |
+| :---: | :---: |
+| ![综合信号台（深色）](./docs/screenshots/other-board-dark.png) | ![信源管理（深色）](./docs/screenshots/source-manager-dark.png) |
 
-### Cloudflare Pages 配置
-- 构建命令：`pnpm run build`
-- 输出目录：`dist/output/public`
+| 浅色主题 | 移动端 |
+| :---: | :---: |
+| ![AI 信号台（浅色）](./docs/screenshots/ai-board-light.png) | ![移动端 AI 信号台](./docs/screenshots/ai-board-mobile-dark.png) |
 
-### GitHub OAuth 配置
-1. [创建 GitHub App](https://github.com/settings/applications/new)
-2. 无需特殊权限
-3. 回调 URL 设置为：`https://your-domain.com/api/oauth/github`（替换 your-domain 为实际域名）
-4. 获取 Client ID 和 Client Secret
+<details>
+<summary>更多截图</summary>
 
-### 环境变量配置
-参考 `example.env.server` 文件，本地运行时重命名为 `.env.server` 并填写以下配置：
+| 金融信号台（浅色） | 综合信号台（浅色） |
+| :---: | :---: |
+| ![金融信号台（浅色）](./docs/screenshots/finance-board-light.png) | ![综合信号台（浅色）](./docs/screenshots/other-board-light.png) |
 
-```env
-# Github Clien ID
-G_CLIENT_ID=
-# Github Clien Secret
-G_CLIENT_SECRET=
-# JWT Secret, 通常就用 Clien Secret
-JWT_SECRET=
-# 初始化数据库, 首次运行必须设置为 true，之后可以将其关闭
-INIT_TABLE=true
-# 是否启用缓存
-ENABLE_CACHE=true
-```
+| 信源管理（浅色） | 加载状态 |
+| :---: | :---: |
+| ![信源管理（浅色）](./docs/screenshots/source-manager-light.png) | ![加载状态](./docs/screenshots/ai-board-loading-dark.png) |
 
-### 数据库支持
-本项目主推 Cloudflare Pages 以及 Docker 部署， Vercel 需要你自行搞定数据库，其他支持的数据库可以查看 https://db0.unjs.io/connectors 。
+</details>
 
-1. 在 Cloudflare Worker 控制面板创建 D1 数据库
-2. 在 `wrangler.toml` 中配置 `database_id` 和 `database_name`
-3. 若无 `wrangler.toml` ，可将 `example.wrangler.toml` 重命名并修改配置
-4. 重新部署生效
+## 快速开始
 
-### Docker 部署
-对于 Docker 部署，只需要项目根目录 `docker-compose.yaml` 文件，同一目录下执行
-```
-docker compose up
-```
-同样可以通过 `docker-compose.yaml` 配置环境变量。
-
-## 开发
-> [!Note]
-> 需要 Node.js >= 20
+**环境要求：** Node.js 24。内置的 `better-sqlite3` 为 Node 24 ABI 提供预编译包；更高的主版本需要从源码编译原生模块。
 
 ```bash
-corepack enable
-pnpm i
-pnpm dev
+npm install
+npm run dev
 ```
 
-你可能想要添加数据源，请关注 `shared/sources` `server/sources`，项目类型完备，结构简单，请自行探索。
+然后打开 **http://localhost:5173/**。
+
+`npm run dev` 不只是 `vite dev`，它会先跑 `presource` 脚本：
+
+```json
+"dev": "npm run presource && cross-env NODE_OPTIONS=--use-env-proxy vite dev"
+```
+
+`presource`（`tsx ./scripts/favicon.ts && tsx ./scripts/source.ts`）会抓取信源元数据、重新生成 `shared/sources.json` 与 `shared/updated-sources.ts`，并写出站点图标 —— 也就是说每次启动开发服务都会从最新信源表重建源清单。随后开发服务器在 **5173** 端口提供页面。
+
+仓库同时提供 `pnpm-lock.yaml`，`pnpm install && pnpm dev` 同样可用。
+
+> 开发脚本设置了 `--use-env-proxy`，因此 `HTTP_PROXY` / `HTTPS_PROXY` 会生效。某个源在受限网络下超时，通常是网络原因而不是代码问题。
+
+### 可选环境变量文件
+
+需要缓存、GitHub 登录或数据库时，把 `example.env.server` 复制为 `.env.server`：
+
+```bash
+cp example.env.server .env.server
+```
+
+不填凭据也能正常用 —— 只是登录与缓存被关闭。
+
+## 管理信源
+
+**在界面里：** 打开 **更多** → 搜索信源 → 归入 **AI / 金融 / 其他**，或从看板移出。偏好保存在浏览器本地。
+
+**在代码里：** 一个源分两半 —— 元数据在 `shared/pre-sources.ts`，抓取逻辑在 `server/sources/<id>.ts`。完整说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+## 构建与部署
+
+```bash
+npm run build
+```
+
+静态产物在 `dist/output/public`，服务端产物在 `dist/output/server`。
+
+- **Docker：** `docker compose up`（见 `docker-compose.yml`）。
+- **Cloudflare Pages：** 构建命令 `npm run build`，输出目录 `dist/output/public`；把 `example.wrangler.toml` 复制为 `wrangler.toml` 并填入 D1 数据库 id。
 
 ## 路线图
-- 添加 **多语言支持**（英语、中文，更多语言即将推出）
-- 改进 **个性化选项**（基于分类的新闻、保存的偏好设置）
-- 扩展 **数据源** 以涵盖多种语言的全球新闻
 
-## 贡献指南
-~~欢迎贡献代码！您可以提交 pull request 或创建 issue 来提出功能请求和报告 bug~~
+- 给运行中的界面换上项目自己的品牌（应用顶栏目前仍沿用上游名称）。
+- 定时预热缓存，打开看板时内容已经是新的。
+- 在抓取到的条目上叠加一层 AI 处理。
 
-新版即将到来，当前版本将不再接受贡献。
+## 致谢
+
+NewsNow Signal 基于 [**newsnext/newsnow**](https://github.com/newsnext/newsnow)（**ourongxing** 的优雅新闻阅读器）开发，沿用其 MIT 协议。上游 MIT 原文与原版权声明完整保留在 [LICENSE](./LICENSE)，本仓库的改动由 [**doudoutiao**](https://github.com/doudoutiao) 做出。
+
+本仓库以 `newsnow-signal` 的名字独立发布，不是上游项目的 fork。
 
 ## License
 
-[MIT](./LICENSE) © ourongxing
+[MIT](./LICENSE) —— 原版权 © 2024 ourongxing 保留；改动 © 2026 doudoutiao。
 
-## 赞赏
-如果你依赖本服务，欢迎赞助以帮助它长期运行。如果需要定制或者其他帮助，也可以下列方式联系备注。
+## 本地化
 
-![](./screenshots/reward.gif)
-
-<a href="https://hellogithub.com/repository/c2978695e74a423189e9ca2543ab3b36" target="_blank"><img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=c2978695e74a423189e9ca2543ab3b36&claim_uid=SMJiFwlsKCkWf89&theme=small" alt="Featured｜HelloGitHub" /></a>
+- **English** — [README.md](./README.md)（主入口）
+- **简体中文** —— 本文件
+- **日本語** —— [README.ja-JP.md](./README.ja-JP.md)（指向英文版 README）
