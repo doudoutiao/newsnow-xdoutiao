@@ -110,7 +110,7 @@ Static output lands in `dist/output/public`, the server bundle in `dist/output/s
 
 NewsNow Signal is built on top of [**newsnext/newsnow**](https://github.com/newsnext/newsnow), the elegant news reader by **ourongxing**, used under its MIT license. The upstream MIT license text and original copyright notice are retained verbatim in [LICENSE](./LICENSE); the changes in this repository were made by [**doudoutiao**](https://github.com/doudoutiao).
 
-This repository is published independently as `newsnow-signal`, not as a fork of the upstream project.
+This repository is published independently as `doudoutiao/newsnow-xdoutiao`, not as a fork of the upstream project.
 
 ## License
 

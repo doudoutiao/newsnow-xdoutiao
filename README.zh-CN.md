@@ -110,7 +110,7 @@ npm run build
 
 NewsNow Signal 基于 [**newsnext/newsnow**](https://github.com/newsnext/newsnow)（**ourongxing** 的优雅新闻阅读器）开发，沿用其 MIT 协议。上游 MIT 原文与原版权声明完整保留在 [LICENSE](./LICENSE)，本仓库的改动由 [**doudoutiao**](https://github.com/doudoutiao) 做出。
 
-本仓库以 `newsnow-signal` 的名字独立发布，不是上游项目的 fork。
+本仓库以 `doudoutiao/newsnow-xdoutiao` 的名字独立发布，不是上游项目的 fork。
 
 ## License
 
