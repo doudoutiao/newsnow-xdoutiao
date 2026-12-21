@@ -79,8 +79,8 @@ export interface Source {
   type?: "hottest" | "realtime"
   column?: HiddenColumnID
   /**
-   * Board category (AI / Finance / Other). Derived from column when omitted:
-   * tech -> ai, finance -> finance, everything else -> other.
+   * Default tag membership seed (ai / finance / other). The three default tags
+   * are named after these; users can rename them and add their own tags.
    */
   category?: SourceCategory
   home?: string

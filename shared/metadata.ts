@@ -10,15 +10,6 @@ export const columns = {
   world: {
     zh: "国际",
   },
-  tech: {
-    zh: "AI 看板",
-  },
-  finance: {
-    zh: "金融看板",
-  },
-  other: {
-    zh: "其他",
-  },
   sports: {
     zh: "体育",
   },
@@ -69,22 +60,6 @@ export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntrie
       return [k, {
         name: v.zh,
         sources: updatedSourceIds.filter(id => sources[id] && !sources[id].redirect),
-      }]
-    // Three board columns: select sources by their category metadata (AI / Finance / Other).
-    case "tech":
-      return [k, {
-        name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "ai" && !v.redirect).map(([k]) => k),
-      }]
-    case "finance":
-      return [k, {
-        name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "finance" && !v.redirect).map(([k]) => k),
-      }]
-    case "other":
-      return [k, {
-        name: v.zh,
-        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "other" && !v.redirect).map(([k]) => k),
       }]
     default:
       return [k, {

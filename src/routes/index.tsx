@@ -6,6 +6,6 @@ export const Route = createFileRoute("/")({
 })
 
 function IndexComponent() {
-  // The home page always lands on the AI board (tech column).
-  return <BoardPage column="tech" />
+  // The home page shows the "all" board: every source, tagged or not.
+  return <BoardPage column="all" />
 }

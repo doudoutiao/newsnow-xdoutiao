@@ -3,14 +3,13 @@ import type { DragEvent } from "react"
 import { useAtom, useAtomValue } from "jotai"
 import { RefreshCw } from "lucide-react"
 import { useTitle } from "react-use"
-import { fixedColumnIds, metadata } from "@shared/metadata"
-import type { ColumnID, FixedColumnID, SourceID } from "@shared/types"
+import { metadata } from "@shared/metadata"
+import type { SourceID } from "@shared/types"
 import { currentColumnIDAtom, sourceManagerOpenAtom } from "~/atoms"
 import { primitiveMetadataAtom } from "~/atoms/primitiveMetadataAtom"
 import {
-  applySourceOrder,
-  getBoardSourceIds,
-  isCategoryBoardColumn,
+  getAllSourceIds,
+  getTagSourceIds,
   sourcePrefsAtom,
 } from "~/atoms/sourcePrefs"
 import { SourceBlock } from "~/components/board/source-block"
@@ -21,7 +20,16 @@ import { type FilterTab, FilterTabs } from "~/components/signalboard/filter-tabs
 import { RefreshProgress } from "~/components/signalboard/refresh-progress"
 import { StaggerGrid } from "~/components/signalboard/stagger-grid"
 import { Button } from "~/components/ui/button"
-import { getBoardGroups, getBoardMeta } from "~/config/boards"
+import {
+  ALL_BOARD,
+  FOCUS_BOARD,
+  boardScopeId,
+  getBoardGroups,
+  getLegacyBoardMeta,
+  getTagBoardMeta,
+  orderBoardSources,
+  resolveBoardScope,
+} from "~/config/boards"
 import { useBoardSources } from "~/hooks/useBoardSources"
 import { formatUpdated, sourceDisplayName } from "~/lib/signal"
 import { type DropEdge, SOURCE_DRAG_MIME, reorderVisibleSourceIds } from "~/lib/source-order"
@@ -29,19 +37,14 @@ import { cn } from "~/lib/utils"
 
 /**
  * One board page: board header + category pills + a source-block grid
- * (one card per source, in the original NewsNow layout). Shared by AI / Finance /
- * Other and by legacy column URLs.
+ * (one card per source, in the original NewsNow layout). Shared by the "all"
+ * board, the favorite board, the user tag boards and the legacy column URLs.
  *
  * Cards can be dragged by their handle to reorder within a board; the order is
- * saved per column in sourcePrefs.order. Dropping a card on a top-bar board tab
- * moves it to that category (handled in Topbar).
+ * saved per board id in sourcePrefs.order. Dropping a card on a top-bar tag
+ * pill adds that source to the tag (handled in Topbar).
  */
-export function BoardPage({ column }: { column: ColumnID }) {
-  const fallbackName = metadata[column]?.name ?? column
-  const meta = getBoardMeta(column, fallbackName)
-
-  useTitle(`NewsNow | ${meta.title}`)
-
+export function BoardPage({ column }: { column: string }) {
   const [, setCurrentColumnID] = useAtom(currentColumnIDAtom)
   useEffect(() => {
     setCurrentColumnID(column)
@@ -51,15 +54,29 @@ export function BoardPage({ column }: { column: ColumnID }) {
   const [prefs, setPrefs] = useAtom(sourcePrefsAtom)
   const primitiveMetadata = useAtomValue(primitiveMetadataAtom)
 
-  const sourceIds = useMemo<SourceID[]>(() => {
-    if (isCategoryBoardColumn(column)) return getBoardSourceIds(column, prefs)
-    if (!(fixedColumnIds as readonly string[]).includes(column)) {
-      return applySourceOrder(column, metadata[column].sources, prefs)
-    }
-    return applySourceOrder(column, primitiveMetadata.data[column as FixedColumnID] ?? [], prefs)
-  }, [column, prefs, primitiveMetadata])
+  const scope = useMemo(() => resolveBoardScope(column, prefs), [column, prefs])
 
-  const groups = useMemo(() => getBoardGroups(column, sourceIds), [column, sourceIds])
+  const meta = useMemo(() => {
+    if (!scope) return null
+    if (scope.kind === "all") return ALL_BOARD
+    if (scope.kind === "focus") return FOCUS_BOARD
+    if (scope.kind === "tag") return getTagBoardMeta(scope.tag)
+    return getLegacyBoardMeta(scope.column)
+  }, [scope])
+
+  const boardId = scope ? boardScopeId(scope) : column
+
+  useTitle(`NewsNow | ${meta?.title ?? "NewsNow"}`)
+
+  const sourceIds = useMemo<SourceID[]>(() => {
+    if (!scope) return []
+    if (scope.kind === "all") return orderBoardSources("all", getAllSourceIds(prefs), prefs)
+    if (scope.kind === "focus") return orderBoardSources("focus", primitiveMetadata.data.focus ?? [], prefs)
+    if (scope.kind === "tag") return orderBoardSources(scope.tag.id, getTagSourceIds(scope.tag.id, prefs), prefs)
+    return orderBoardSources(scope.column, metadata[scope.column].sources, prefs)
+  }, [scope, prefs, primitiveMetadata])
+
+  const groups = useMemo(() => (scope ? getBoardGroups(scope, sourceIds) : []), [scope, sourceIds])
   const data = useBoardSources(sourceIds)
 
   const [activeTab, setActiveTab] = useState("all")
@@ -95,7 +112,9 @@ export function BoardPage({ column }: { column: ColumnID }) {
   const handleDragStart = (id: SourceID, event: DragEvent<HTMLElement>) => {
     event.dataTransfer.setData(SOURCE_DRAG_MIME, id)
     event.dataTransfer.setData("text/plain", id)
-    event.dataTransfer.effectAllowed = "move"
+    // "copyMove" so a card can also be dropped on a top-bar tag pill, which
+    // copies the source into that tag instead of moving it.
+    event.dataTransfer.effectAllowed = "copyMove"
     setDragId(id)
     setDropTarget(null)
   }
@@ -125,7 +144,7 @@ export function BoardPage({ column }: { column: ColumnID }) {
     const edge = dropTarget?.id === id ? dropTarget.edge : edgeFromEvent(event)
     const nextFull = reorderVisibleSourceIds(sourceIds, visibleSourceIds, fromId, id, edge)
     if (nextFull === sourceIds) return
-    setPrefs(prev => ({ ...prev, order: { ...prev.order, [column]: nextFull } }))
+    setPrefs(prev => ({ ...prev, order: { ...prev.order, [boardId]: nextFull } }))
   }
 
   const handleDragEnd = () => {
@@ -133,13 +152,11 @@ export function BoardPage({ column }: { column: ColumnID }) {
     setDropTarget(null)
   }
 
-  // The catch-all group ("all") is the board itself, so it never becomes a
-  // second pill next to the "全部" pill - that would duplicate the tab key.
   const tabs: FilterTab[] = useMemo(() => [{
     id: "all",
     label: "全部",
     count: data.items.length,
-  }, ...groups.filter(group => group.id !== "all").map(group => ({
+  }, ...groups.map(group => ({
     id: group.id,
     label: group.label,
     count: group.sourceIds.reduce((sum, id) => sum + (data.stateById.get(id)?.items.length ?? 0), 0),
@@ -180,6 +197,34 @@ export function BoardPage({ column }: { column: ColumnID }) {
     </>
   )
 
+  if (!scope || !meta) {
+    return (
+      <section className="w-full">
+        <EmptyState
+          title="标签不存在"
+          description="这个标签可能已经被删除，去「更多」里重新创建一个吧。"
+          actionLabel="打开更多"
+          onAction={() => setSourceManagerOpen(true)}
+        />
+      </section>
+    )
+  }
+
+  const emptyCopy = scope.kind === "focus"
+    ? {
+        title: "还没有收藏的来源",
+        description: "在任意源卡片上点星标即可收藏，收藏的源会出现在这里。",
+      }
+    : scope.kind === "tag"
+      ? {
+          title: `「${scope.tag.name}」标签下暂无来源`,
+          description: "在「更多」里给源勾选这个标签，勾选即加入。",
+        }
+      : {
+          title: "当前看板暂无来源",
+          description: "可以在「更多」里把源加入标签，或恢复默认分类。",
+        }
+
   return (
     <section className="w-full">
       <RefreshProgress active={data.refreshing} />
@@ -200,8 +245,8 @@ export function BoardPage({ column }: { column: ColumnID }) {
         {!hasSources
           ? (
               <EmptyState
-                title="当前看板暂无来源"
-                description="可以在「更多」里把来源归入这个看板，或恢复默认分类。"
+                title={emptyCopy.title}
+                description={emptyCopy.description}
                 actionLabel="打开更多"
                 onAction={() => setSourceManagerOpen(true)}
               />

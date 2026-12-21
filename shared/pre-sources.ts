@@ -20,7 +20,7 @@ export const originSources = {
     sub: {
       share: {
         title: "最新分享",
-        column: "tech",
+        category: "ai",
       },
     },
   },
@@ -59,7 +59,7 @@ export const originSources = {
   },
   "mktnews": {
     name: "MKTNews",
-    column: "finance",
+    category: "finance",
     home: "https://mktnews.net",
     color: "indigo",
     interval: Time.Realtime,
@@ -72,7 +72,7 @@ export const originSources = {
   "wallstreetcn": {
     name: "华尔街见闻",
     color: "blue",
-    column: "finance",
+    category: "finance",
     home: "https://wallstreetcn.com/",
     sub: {
       quick: {
@@ -96,7 +96,7 @@ export const originSources = {
     type: "realtime",
     color: "blue",
     home: "https://36kr.com",
-    column: "tech",
+    category: "ai",
     disable: "cf",
     sub: {
       quick: {
@@ -135,7 +135,7 @@ export const originSources = {
   "aihot": {
     name: "AIHOT",
     type: "realtime",
-    column: "tech",
+    category: "ai",
     color: "blue",
     interval: Time.Fast,
     home: "https://aihot.news/all",
@@ -158,7 +158,7 @@ export const originSources = {
   "ithome": {
     name: "IT之家",
     color: "red",
-    column: "tech",
+    category: "ai",
     type: "realtime",
     home: "https://www.ithome.com",
   },
@@ -187,7 +187,7 @@ export const originSources = {
   "pcbeta": {
     name: "远景论坛",
     color: "blue",
-    column: "tech",
+    category: "ai",
     home: "https://bbs.pcbeta.com",
     sub: {
       windows11: {
@@ -206,7 +206,7 @@ export const originSources = {
   "cls": {
     name: "财联社",
     color: "red",
-    column: "finance",
+    category: "finance",
     home: "https://www.cls.cn",
     sub: {
       telegraph: {
@@ -227,7 +227,7 @@ export const originSources = {
     name: "雪球",
     color: "blue",
     home: "https://xueqiu.com",
-    column: "finance",
+    category: "finance",
     sub: {
       hotstock: {
         title: "热门股票",
@@ -240,7 +240,7 @@ export const originSources = {
     name: "格隆汇",
     color: "blue",
     title: "事件",
-    column: "finance",
+    category: "finance",
     type: "realtime",
     interval: Time.Realtime,
     home: "https://www.gelonghui.com",
@@ -249,7 +249,7 @@ export const originSources = {
     name: "法布财经",
     color: "emerald",
     home: "https://www.fastbull.cn",
-    column: "finance",
+    category: "finance",
     sub: {
       express: {
         title: "快讯",
@@ -265,21 +265,21 @@ export const originSources = {
   "solidot": {
     name: "Solidot",
     color: "teal",
-    column: "tech",
+    category: "ai",
     home: "https://solidot.org",
     interval: Time.Slow,
   },
   "hackernews": {
     name: "Hacker News",
     color: "orange",
-    column: "tech",
+    category: "ai",
     type: "hottest",
     home: "https://news.ycombinator.com/",
   },
   "producthunt": {
     name: "Product Hunt",
     color: "red",
-    column: "tech",
+    category: "ai",
     type: "hottest",
     home: "https://www.producthunt.com/",
   },
@@ -287,7 +287,7 @@ export const originSources = {
     name: "Github",
     color: "gray",
     home: "https://github.com/",
-    column: "tech",
+    category: "ai",
     sub: {
       "trending-today": {
         title: "Today",
@@ -339,7 +339,7 @@ export const originSources = {
   },
   "jin10": {
     name: "金十数据",
-    column: "finance",
+    category: "finance",
     color: "blue",
     type: "realtime",
     home: "https://www.jin10.com",
@@ -353,7 +353,7 @@ export const originSources = {
   },
   "linuxdo": {
     name: "LINUX DO",
-    column: "tech",
+    category: "ai",
     color: "slate",
     home: "https://linux.do/",
     disable: true,
@@ -394,14 +394,14 @@ export const originSources = {
   },
   "sspai": {
     name: "少数派",
-    column: "tech",
+    category: "ai",
     color: "red",
     type: "hottest",
     home: "https://sspai.com",
   },
   "juejin": {
     name: "稀土掘金",
-    column: "tech",
+    category: "ai",
     color: "blue",
     type: "hottest",
     home: "https://juejin.cn",
@@ -465,7 +465,7 @@ export const originSources = {
   },
   "freebuf": {
     name: "Freebuf",
-    column: "tech",
+    category: "ai",
     title: "网络安全",
     color: "green",
     type: "hottest",
@@ -507,56 +507,56 @@ export const originSources = {
   "signal-arxiv-ai": {
     name: "arXiv cs.AI",
     color: "indigo",
-    column: "tech",
+    category: "ai",
     interval: Time.Common,
     home: "https://arxiv.org/list/cs.AI/recent",
   },
   "signal-openai": {
     name: "OpenAI",
     color: "emerald",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://openai.com/news/",
   },
   "signal-anthropic": {
     name: "Anthropic",
     color: "orange",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://www.anthropic.com/news",
   },
   "signal-hn-show": {
     name: "Show HN",
     color: "orange",
-    column: "tech",
+    category: "ai",
     interval: Time.Fast,
     home: "https://news.ycombinator.com/show",
   },
   "signal-ruanyifeng": {
     name: "阮一峰博客",
     color: "teal",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://www.ruanyifeng.com/blog/",
   },
   "signal-cnbc": {
     name: "CNBC",
     color: "blue",
-    column: "finance",
+    category: "finance",
     interval: Time.Fast,
     home: "https://www.cnbc.com/",
   },
   "signal-marketwatch": {
     name: "MarketWatch",
     color: "indigo",
-    column: "finance",
+    category: "finance",
     interval: Time.Fast,
     home: "https://www.marketwatch.com/",
   },
   "signal-investing": {
     name: "Investing.com",
     color: "emerald",
-    column: "finance",
+    category: "finance",
     interval: Time.Fast,
     home: "https://www.investing.com/",
   },
@@ -565,45 +565,56 @@ export const originSources = {
   "signal-qwen": {
     name: "通义千问 Qwen",
     color: "purple",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://qwenlm.github.io/blog/",
   },
   "signal-gemini": {
     name: "Gemini",
     color: "blue",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://blog.google/technology/ai/",
   },
   "signal-kimi": {
     name: "Kimi",
     color: "gray",
-    column: "tech",
+    category: "ai",
     interval: Time.Common,
     home: "https://www.kimi.com/blog",
   },
   "signal-minimax": {
     name: "MiniMax",
     color: "pink",
-    column: "tech",
+    category: "ai",
     interval: Time.Common,
     home: "https://www.minimaxi.com/news",
   },
   "signal-seed": {
     name: "字节 Seed",
     color: "cyan",
-    column: "tech",
+    category: "ai",
     interval: Time.Slow,
     home: "https://seed.bytedance.com/zh/blog",
   },
 } as const satisfies Record<string, OriginSource>
 
-function resolveCategory(source: Pick<Source, "category" | "column">): Source["category"] {
+/**
+ * Default tag membership seed.
+ *
+ * A source declares its default tag either explicitly (`category`) or, for
+ * the legacy "china / world / sports" columns, by falling back to "other".
+ * The tech and finance columns are gone: those sources now declare an
+ * explicit category, which is what the default tags are seeded from.
+ */
+function resolveCategory(
+  source: Pick<Source, "category">,
+  ownColumn?: Source["column"],
+  inherited?: Source["category"],
+): Source["category"] {
   if (source.category) return source.category
-  if (source.column === "tech") return "ai"
-  if (source.column === "finance") return "finance"
-  return "other"
+  if (ownColumn) return "other"
+  return inherited ?? "other"
 }
 
 export function genSources() {
@@ -616,6 +627,7 @@ export function genSources() {
       disable: source.disable,
       desc: source.desc,
       column: source.column,
+      category: source.category,
       home: source.home,
       color: source.color ?? "primary",
       interval: source.interval ?? Time.Default,
@@ -625,7 +637,11 @@ export function genSources() {
         const merged = { ...parent, ...subSource }
         const withCategory = {
           ...merged,
-          category: resolveCategory(merged as Pick<Source, "category" | "column">),
+          category: resolveCategory(
+            subSource as Pick<Source, "category">,
+            subSource.column,
+            parent.category,
+          ),
         }
         if (i === 0) {
           _.push([
@@ -650,7 +666,7 @@ export function genSources() {
         id,
         {
           ...merged,
-          category: resolveCategory(merged as Pick<Source, "category" | "column">),
+          category: resolveCategory(merged as Pick<Source, "category">),
         },
       ])
     }

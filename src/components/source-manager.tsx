@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useAtom, useAtomValue } from "jotai"
 import { useNavigate } from "@tanstack/react-router"
-import { ExternalLink, LogIn, LogOut, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react"
+import { Check, ExternalLink, LogIn, LogOut, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react"
 import { Homepage, Version } from "@shared/consts"
 import pinyin from "@shared/pinyin.json"
 import { sources } from "@shared/sources"
-import type { SourceCategory, SourceID } from "@shared/types"
+import type { SourceID } from "@shared/types"
 import { focusSourcesAtom, sourceManagerOpenAtom } from "~/atoms"
 import {
-  EMPTY_SOURCE_PREFS,
+  MAX_TAGS,
+  type SourceTag,
+  createTagId,
   getCatalogSourceIds,
-  getEffectiveCategory,
   sourcePrefsAtom,
 } from "~/atoms/sourcePrefs"
 import { FilterTabs } from "~/components/signalboard/filter-tabs"
@@ -21,32 +22,23 @@ import { useLogin } from "~/hooks/useLogin"
 import { useFocus } from "~/hooks/useFocus"
 import { cn } from "~/lib/utils"
 
-const CATEGORIES: SourceCategory[] = ["ai", "finance", "other"]
-const CATEGORY_LABELS: Record<SourceCategory, string> = {
-  ai: "AI",
-  finance: "金融",
-  other: "其他",
-}
-const CATEGORY_DOT: Record<SourceCategory, string> = {
-  ai: "bg-accent",
-  finance: "bg-money",
-  other: "bg-muted",
-}
-
 interface Row {
   id: SourceID
   name: string
   title?: string
   desc?: string
-  category: SourceCategory
   hidden: boolean
+  tagIds: string[]
   keywords: string
 }
 
 /**
- * "More" dialog: one place to add / remove sources and move them between
- * the three boards (AI / Finance / Other). Classification changes are stored
- * as local overrides on top of shared/sources.json and take effect immediately.
+ * "More" dialog: one place to manage tags, to add / remove sources and to
+ * assign sources to tags.
+ *
+ * Tag membership is multi-select - a source can live in several tags at once -
+ * so every row carries one toggle per tag. The tag list above lets the user
+ * rename, delete and create tags; at most MAX_TAGS tags are kept.
  */
 export function SourceManager() {
   const [open, setOpen] = useAtom(sourceManagerOpenAtom)
@@ -57,9 +49,11 @@ export function SourceManager() {
   const { toggleFocus, isFocused } = useFocus()
 
   const [query, setQuery] = useState("")
-  const [categoryTab, setCategoryTab] = useState<"all" | SourceCategory>("all")
+  const [tagFilter, setTagFilter] = useState("all")
   const [onlyHidden, setOnlyHidden] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const tags = prefs.tags
 
   // Global Cmd/Ctrl+K shortcut toggles the dialog, keeping the old search shortcut.
   useEffect(() => {
@@ -103,45 +97,89 @@ export function SourceManager() {
         name: source.name,
         title: source.title,
         desc: source.desc,
-        category: getEffectiveCategory(id, prefs),
         hidden: prefs.hidden.includes(id),
+        tagIds: tags.filter(tag => (prefs.tagMembership[tag.id] ?? []).includes(id)).map(tag => tag.id),
         keywords: keywordParts.join(" ").toLowerCase(),
       }
     })
-  }, [prefs])
+  }, [prefs, tags])
 
   const counts = useMemo(() => {
-    const result: Record<SourceCategory, number> = { ai: 0, finance: 0, other: 0 }
-    for (const row of rows) result[row.category] += 1
+    const result: Record<string, number> = {}
+    for (const tag of tags) {
+      result[tag.id] = rows.filter(row => row.tagIds.includes(tag.id)).length
+    }
     return result
-  }, [rows])
+  }, [rows, tags])
 
   const hiddenCount = prefs.hidden.length
 
   const filteredRows = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return rows.filter((row) => {
-      if (categoryTab !== "all" && row.category !== categoryTab) return false
+      if (tagFilter !== "all" && !row.tagIds.includes(tagFilter)) return false
       if (onlyHidden && !row.hidden) return false
       if (needle && !row.keywords.includes(needle)) return false
       return true
     })
-  }, [categoryTab, onlyHidden, query, rows])
+  }, [onlyHidden, query, rows, tagFilter])
 
   const tabs = [
     { id: "all", label: "全部", count: rows.length },
-    { id: "ai", label: "AI", count: counts.ai },
-    { id: "finance", label: "金融", count: counts.finance },
-    { id: "other", label: "其他", count: counts.other },
+    ...tags.map(tag => ({ id: tag.id, label: tag.name, count: counts[tag.id] ?? 0 })),
   ]
 
-  const assignCategory = (id: SourceID, category: SourceCategory) => {
+  const renameTag = (tagId: string, name: string) => {
+    const next = name.trim()
+    if (!next) return
     setPrefs(prev => ({
       ...prev,
-      categories: { ...prev.categories, [id]: category },
-      // Assigning a category also brings a removed source back onto its board.
-      hidden: prev.hidden.filter(item => item !== id),
+      tags: prev.tags.map(tag => (tag.id === tagId ? { ...tag, name: next } : tag)),
     }))
+  }
+
+  const deleteTag = (tagId: string) => {
+    setPrefs((prev) => {
+      const tagMembership = { ...prev.tagMembership }
+      delete tagMembership[tagId]
+      const order = { ...prev.order }
+      delete order[tagId]
+      return {
+        ...prev,
+        tags: prev.tags.filter(tag => tag.id !== tagId),
+        tagMembership,
+        order,
+      }
+    })
+    setTagFilter(current => (current === tagId ? "all" : current))
+  }
+
+  const addTag = () => {
+    if (prefs.tags.length >= MAX_TAGS) return
+    const id = createTagId(prefs.tags)
+    const name = `新标签 ${prefs.tags.length + 1}`
+    setPrefs(prev => ({
+      ...prev,
+      tags: [...prev.tags, { id, name }],
+      tagMembership: { ...prev.tagMembership, [id]: [] },
+    }))
+  }
+
+  const toggleSourceTag = (sourceId: SourceID, tagId: string) => {
+    setPrefs((prev) => {
+      const current = prev.tagMembership[tagId] ?? []
+      const next = current.includes(sourceId)
+        ? current.filter(item => item !== sourceId)
+        : [...current, sourceId]
+      return {
+        ...prev,
+        tagMembership: { ...prev.tagMembership, [tagId]: next },
+        // Tagging a source brings it back onto the boards if it was removed.
+        hidden: next.includes(sourceId)
+          ? prev.hidden.filter(item => item !== sourceId)
+          : prev.hidden,
+      }
+    })
   }
 
   const toggleHidden = (id: SourceID) => {
@@ -154,14 +192,20 @@ export function SourceManager() {
   }
 
   const resetPrefs = () => {
-    setPrefs(EMPTY_SOURCE_PREFS)
+    setPrefs(prev => ({
+      ...prev,
+      hidden: [],
+      order: {},
+    }))
   }
 
-  const hasCustomPrefs = Object.keys(prefs.categories).length > 0
-    || prefs.hidden.length > 0
+  const hasCustomPrefs = prefs.hidden.length > 0
     || Object.values(prefs.order).some(list => list.length > 0)
+    || tags.some(tag => !(prefs.tagMembership[tag.id] ?? []).length)
 
   if (!open) return null
+
+  const atTagLimit = tags.length >= MAX_TAGS
 
   return (
     <div
@@ -183,7 +227,7 @@ export function SourceManager() {
               更多
             </h2>
             <p className="mt-1 text-dense text-muted">
-              添加或管理新闻源，并把它们归入 AI、金融、其他三类看板之一。
+              管理标签，并把新闻源分配到一个或多个标签。
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -213,6 +257,64 @@ export function SourceManager() {
         </div>
 
         <div className="flex flex-col gap-space-3 border-b border-line px-space-5 py-space-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-label font-medium text-ink">标签</span>
+            <span className="text-micro tnum text-muted">
+              {tags.length}
+              {" "}
+              /
+              {" "}
+              {MAX_TAGS}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            {tags.map(tag => (
+              <div key={tag.id} className="flex items-center gap-2">
+                <TagNameInput tag={tag} onCommit={name => renameTag(tag.id, name)} />
+                <span className="w-14 shrink-0 text-right text-micro tnum text-muted">
+                  {counts[tag.id] ?? 0}
+                  {" "}
+                  个源
+                </span>
+                <button
+                  type="button"
+                  onClick={() => deleteTag(tag.id)}
+                  title={`删除标签 ${tag.name}`}
+                  aria-label={`删除标签 ${tag.name}`}
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-muted transition-[color,background-color,transform] duration-fast ease-out hover:bg-soft hover:text-ink"
+                >
+                  <X className="size-3.5 stroke-[1.5]" aria-hidden />
+                </button>
+              </div>
+            ))}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={addTag}
+                disabled={atTagLimit}
+                title={atTagLimit ? `标签数量已达上限（${MAX_TAGS} 个）` : "新建一个标签"}
+                className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-page px-2.5 text-label text-ink-2 transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink-2"
+              >
+                <Plus className="size-3.5 stroke-[1.5]" aria-hidden />
+                新建标签
+              </button>
+              {atTagLimit
+                ? (
+                    <span className="text-micro text-muted">
+                      已达上限（
+                      {MAX_TAGS}
+                      {" "}
+                      个），先删除一个标签再新建
+                    </span>
+                  )
+                : null}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-space-3 border-b border-line px-space-5 py-space-4">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 stroke-[1.5] text-muted"
@@ -231,9 +333,9 @@ export function SourceManager() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <FilterTabs
               tabs={tabs}
-              value={categoryTab}
-              onValueChange={id => setCategoryTab(id as "all" | SourceCategory)}
-              label="来源分类筛选"
+              value={tagFilter}
+              onValueChange={setTagFilter}
+              label="标签筛选"
               size="sm"
             />
             <button
@@ -287,47 +389,41 @@ export function SourceManager() {
                                 )
                               : null}
                           </div>
-                          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-micro text-muted">
-                            <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", CATEGORY_DOT[row.category])} />
-                            <span className="shrink-0">{CATEGORY_LABELS[row.category]}</span>
-                            {row.desc
-                              ? (
-                                  <span className="truncate">
-                                    ·
-                                    {row.desc}
-                                  </span>
-                                )
-                              : null}
-                          </div>
+                          {row.desc
+                            ? (
+                                <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-micro text-muted">
+                                  <span className="truncate">{row.desc}</span>
+                                </div>
+                              )
+                            : null}
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0">
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 pl-9 sm:pl-0">
                         <div
                           role="group"
-                          aria-label={`${row.name} 的分类`}
-                          className="flex items-center rounded-pill border border-line bg-card p-0.5"
+                          aria-label={`${row.name} 的标签`}
+                          className="flex flex-wrap items-center gap-1"
                         >
-                          {CATEGORIES.map((category) => {
-                            const active = row.category === category
+                          {tags.map((tag) => {
+                            const checked = row.tagIds.includes(tag.id)
                             return (
                               <button
-                                key={category}
+                                key={tag.id}
                                 type="button"
-                                aria-pressed={active}
-                                onClick={() => assignCategory(row.id, category)}
+                                role="checkbox"
+                                aria-checked={checked}
+                                onClick={() => toggleSourceTag(row.id, tag.id)}
+                                title={(checked ? "从 " : "加入 ") + tag.name}
                                 className={cn(
-                                  "h-6 rounded-pill px-2 text-micro transition-colors duration-fast ease-out",
-                                  active
-                                    ? category === "finance"
-                                      ? "bg-money/10 text-ink"
-                                      : category === "ai"
-                                        ? "bg-accent/10 text-ink"
-                                        : "bg-soft text-ink"
-                                    : "text-muted hover:text-ink-2",
+                                  "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-pill border px-2 text-micro transition-colors duration-fast ease-out",
+                                  checked
+                                    ? "border-accent/30 bg-accent/10 text-ink"
+                                    : "border-line bg-card text-muted hover:border-line-strong hover:text-ink-2",
                                 )}
                               >
-                                {CATEGORY_LABELS[category]}
+                                {checked ? <Check className="size-2.5 stroke-[2]" aria-hidden /> : null}
+                                {tag.name}
                               </button>
                             )
                           })}
@@ -367,7 +463,7 @@ export function SourceManager() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-space-5 py-space-3 text-label text-muted">
           <div className="flex flex-wrap items-center gap-2">
-            <span>分类与显示偏好保存在本机</span>
+            <span>标签与显示偏好保存在本机</span>
             {hasCustomPrefs
               ? (
                   <button
@@ -424,5 +520,39 @@ export function SourceManager() {
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * Tag name field. The draft is kept locally so the tag is not renamed while
+ * the user is still typing (an empty name would drop the tag).
+ */
+function TagNameInput({ tag, onCommit }: { tag: SourceTag, onCommit: (name: string) => void }) {
+  const [value, setValue] = useState(tag.name)
+
+  useEffect(() => {
+    setValue(tag.name)
+  }, [tag.name])
+
+  const commit = () => {
+    const next = value.trim()
+    if (next && next !== tag.name) onCommit(next)
+    else setValue(tag.name)
+  }
+
+  return (
+    <input
+      value={value}
+      onChange={event => setValue(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") {
+          event.preventDefault()
+          commit()
+        }
+      }}
+      aria-label={`标签名称 ${tag.name}`}
+      className="h-8 min-w-0 flex-1 rounded-control border border-line bg-page px-2.5 text-dense text-ink focus:border-accent/40 focus:outline-none"
+    />
   )
 }

@@ -1,50 +1,47 @@
 import { useEffect, useState } from "react"
 import type { DragEvent } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
-import { useAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { Moon, MoreHorizontal, Sun } from "lucide-react"
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
 import { sourceManagerOpenAtom } from "~/atoms"
-import {
-  COLUMN_TO_CATEGORY,
-  type CategoryBoardColumn,
-  getBoardSourceIds,
-  sourcePrefsAtom,
-} from "~/atoms/sourcePrefs"
-import { NAV_BOARDS } from "~/config/boards"
+import { sourcePrefsAtom } from "~/atoms/sourcePrefs"
 import { useTheme } from "~/hooks/useTheme"
 import { SOURCE_DRAG_MIME } from "~/lib/source-order"
 import { cn } from "~/lib/utils"
 
 /**
- * Top bar: brand, the three board tabs (AI / Finance / Other),
- * the light/dark theme toggle and the "More" source manager trigger.
- * Board tabs are also drop targets: dragging a source card onto another tab
- * moves that source to the target board's category.
+ * Top bar: brand, the "all" board and the user's tag pills, the light/dark
+ * theme toggle and the "More" source manager trigger.
+ *
+ * Tag pills are also drop targets: dragging a source card onto a tag adds
+ * that source to the tag. A source may live in several tags at once, so the
+ * drop only adds the membership and never removes the other ones.
  */
 export function Topbar() {
   const { isDark, toggleTheme } = useTheme()
   const [managerOpen, setManagerOpen] = useAtom(sourceManagerOpenAtom)
   const [, setPrefs] = useAtom(sourcePrefsAtom)
+  const tags = useAtomValue(sourcePrefsAtom).tags
   const pathname = useRouterState({ select: state => state.location.pathname })
-  const [dragOverBoard, setDragOverBoard] = useState<CategoryBoardColumn | null>(null)
+  const [dragOverTag, setDragOverTag] = useState<string | null>(null)
 
   const currentColumn = pathname === "/"
-    ? "tech"
+    ? "all"
     : pathname.startsWith("/c/")
       ? pathname.slice(3).split("/")[0]
       : null
 
   const isActive = (column: string) =>
-    pathname === `/c/${column}` || (column === "tech" && pathname === "/")
+    pathname === `/c/${column}` || (column === "all" && pathname === "/")
 
   const hasSourceDrag = (event: DragEvent<HTMLElement>) =>
     Array.from(event.dataTransfer.types).includes(SOURCE_DRAG_MIME)
 
-  // A drag can end outside any tab; listen globally so the highlight never sticks.
+  // A drag can end outside any pill; listen globally so the highlight never sticks.
   useEffect(() => {
-    const clear = () => setDragOverBoard(null)
+    const clear = () => setDragOverTag(null)
     window.addEventListener("dragend", clear)
     window.addEventListener("drop", clear)
     return () => {
@@ -53,45 +50,41 @@ export function Topbar() {
     }
   }, [])
 
-  const handleBoardDragOver = (column: CategoryBoardColumn) => (event: DragEvent<HTMLAnchorElement>) => {
+  const handleTagDragOver = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
     if (!hasSourceDrag(event)) return
-    if (column === currentColumn) {
+    if (tagId === currentColumn) {
       event.dataTransfer.dropEffect = "none"
-      setDragOverBoard(null)
+      setDragOverTag(null)
       return
     }
     event.preventDefault()
-    event.dataTransfer.dropEffect = "move"
-    setDragOverBoard(prev => (prev === column ? prev : column))
+    event.dataTransfer.dropEffect = "copy"
+    setDragOverTag(prev => (prev === tagId ? prev : tagId))
   }
 
-  const handleBoardDragLeave = (column: CategoryBoardColumn) => (event: DragEvent<HTMLAnchorElement>) => {
+  const handleTagDragLeave = (event: DragEvent<HTMLAnchorElement>) => {
     const next = event.relatedTarget as Node | null
     if (next && event.currentTarget.contains(next)) return
-    setDragOverBoard(prev => (prev === column ? null : prev))
+    setDragOverTag(null)
   }
 
-  const handleBoardDrop = (column: CategoryBoardColumn) => (event: DragEvent<HTMLAnchorElement>) => {
+  const handleTagDrop = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
     if (!hasSourceDrag(event)) return
     event.preventDefault()
-    setDragOverBoard(null)
+    setDragOverTag(null)
     const id = event.dataTransfer.getData(SOURCE_DRAG_MIME) as SourceID
-    if (!id || column === currentColumn || !(sources as Record<string, unknown>)[id]) return
-    const category = COLUMN_TO_CATEGORY[column]
+    if (!id || !(sources as Record<string, unknown>)[id]) return
     setPrefs((prev) => {
-      // Append the moved source to the end of the target board order while
-      // keeping that board's existing custom order, and drop stale ids from
-      // every other board's saved order.
-      const base = getBoardSourceIds(column, prev).filter(sourceId => sourceId !== id)
-      const nextOrder: Record<string, SourceID[]> = { ...prev.order, [column]: [...base, id] }
-      for (const key of Object.keys(nextOrder)) {
-        if (key !== column) nextOrder[key] = nextOrder[key].filter(sourceId => sourceId !== id)
-      }
+      const current = prev.tagMembership[tagId] ?? []
+      if (current.includes(id)) return prev
       return {
         ...prev,
-        categories: { ...prev.categories, [id]: category },
+        tagMembership: {
+          ...prev.tagMembership,
+          [tagId]: [...current, id],
+        },
+        // Tagging a source brings it back onto the boards if it was removed.
         hidden: prev.hidden.filter(item => item !== id),
-        order: nextOrder,
       }
     })
   }
@@ -120,21 +113,33 @@ export function Topbar() {
           <span className="hidden text-label text-muted md:inline">每日信号台</span>
         </Link>
 
-        <nav aria-label="看板切换" className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-          {NAV_BOARDS.map((board) => {
-            const active = isActive(board.id)
-            const dropActive = dragOverBoard === board.id
+        <nav aria-label="标签切换" className="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto sm:gap-1">
+          <Link
+            to="/"
+            aria-current={isActive("all") ? "page" : undefined}
+            className={cn(
+              "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
+              isActive("all")
+                ? "bg-soft text-ink"
+                : "text-muted hover:bg-soft/70 hover:text-ink-2",
+            )}
+          >
+            全部
+          </Link>
+          {tags.map((tag) => {
+            const active = isActive(tag.id)
+            const dropActive = dragOverTag === tag.id
             return (
               <Link
-                key={board.id}
+                key={tag.id}
                 to="/c/$column"
-                params={{ column: board.id }}
+                params={{ column: tag.id }}
                 aria-current={active ? "page" : undefined}
-                onDragOver={handleBoardDragOver(board.id)}
-                onDragLeave={handleBoardDragLeave(board.id)}
-                onDrop={handleBoardDrop(board.id)}
+                onDragOver={event => handleTagDragOver(tag.id, event)}
+                onDragLeave={handleTagDragLeave}
+                onDrop={event => handleTagDrop(tag.id, event)}
                 className={cn(
-                  "rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
+                  "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
                   active
                     ? "bg-soft text-ink"
                     : dropActive
@@ -142,7 +147,7 @@ export function Topbar() {
                       : "text-muted hover:bg-soft/70 hover:text-ink-2",
                 )}
               >
-                {board.navLabel}
+                {tag.name}
               </Link>
             )
           })}
