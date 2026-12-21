@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useAtom } from "jotai"
-import { ExternalLink, LogIn, LogOut, Minus, Plus, RotateCcw, Search, X } from "lucide-react"
+import { useAtom, useAtomValue } from "jotai"
+import { useNavigate } from "@tanstack/react-router"
+import { ExternalLink, LogIn, LogOut, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react"
 import { Homepage, Version } from "@shared/consts"
 import pinyin from "@shared/pinyin.json"
 import { sources } from "@shared/sources"
 import type { SourceCategory, SourceID } from "@shared/types"
-import { sourceManagerOpenAtom } from "~/atoms"
+import { focusSourcesAtom, sourceManagerOpenAtom } from "~/atoms"
 import {
   EMPTY_SOURCE_PREFS,
   getCatalogSourceIds,
@@ -17,6 +18,7 @@ import { SourceIcon } from "~/components/source-icon"
 import { Button } from "~/components/ui/button"
 import { sourceAccentStyle } from "~/lib/source-accent"
 import { useLogin } from "~/hooks/useLogin"
+import { useFocus } from "~/hooks/useFocus"
 import { cn } from "~/lib/utils"
 
 const CATEGORIES: SourceCategory[] = ["ai", "finance", "other"]
@@ -50,6 +52,9 @@ export function SourceManager() {
   const [open, setOpen] = useAtom(sourceManagerOpenAtom)
   const [prefs, setPrefs] = useAtom(sourcePrefsAtom)
   const { loggedIn, login, logout, userInfo, enableLogin } = useLogin()
+  const navigate = useNavigate()
+  const focusSources = useAtomValue(focusSourcesAtom)
+  const { toggleFocus, isFocused } = useFocus()
 
   const [query, setQuery] = useState("")
   const [categoryTab, setCategoryTab] = useState<"all" | SourceCategory>("all")
@@ -181,14 +186,30 @@ export function SourceManager() {
               添加或管理新闻源，并把它们归入 AI、金融、其他三类看板之一。
             </p>
           </div>
-          <button
-            type="button"
-            aria-label="关闭"
-            onClick={() => setOpen(false)}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-muted transition-[color,background-color,transform] duration-fast ease-out hover:bg-soft hover:text-ink"
-          >
-            <X className="size-4 stroke-[1.5]" aria-hidden />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                navigate({ to: "/c/$column", params: { column: "focus" } })
+              }}
+              title="查看收藏的来源"
+              aria-label="查看收藏的来源"
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-card px-2.5 text-label text-ink-2 transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-line-strong hover:text-ink"
+            >
+              <Star className="size-3.5 stroke-[1.5]" aria-hidden />
+              收藏
+              <span className="text-micro tnum text-muted">{focusSources.length}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="关闭"
+              onClick={() => setOpen(false)}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-muted transition-[color,background-color,transform] duration-fast ease-out hover:bg-soft hover:text-ink"
+            >
+              <X className="size-4 stroke-[1.5]" aria-hidden />
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-space-3 border-b border-line px-space-5 py-space-4">
@@ -324,6 +345,19 @@ export function SourceManager() {
                             : <Minus className="size-3 stroke-[1.6]" aria-hidden />}
                           {row.hidden ? "添加" : "移出"}
                         </Button>
+
+                        {/* Upstream NewsNow favorite toggle, as in its source list. */}
+                        <button
+                          type="button"
+                          onClick={() => toggleFocus(row.id)}
+                          aria-pressed={isFocused(row.id)}
+                          data-source-favorite
+                          title={isFocused(row.id) ? `取消收藏 ${row.name}` : `收藏 ${row.name}`}
+                          aria-label={isFocused(row.id) ? `取消收藏 ${row.name}` : `收藏 ${row.name}`}
+                          className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-src-ink transition-colors duration-fast ease-out hover:bg-src/15"
+                        >
+                          <Star className={cn("size-4 stroke-[1.5]", isFocused(row.id) && "fill-current")} aria-hidden />
+                        </button>
                       </div>
                     </li>
                   ))}

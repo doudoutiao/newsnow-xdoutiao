@@ -133,11 +133,13 @@ export function BoardPage({ column }: { column: ColumnID }) {
     setDropTarget(null)
   }
 
+  // The catch-all group ("all") is the board itself, so it never becomes a
+  // second pill next to the "全部" pill - that would duplicate the tab key.
   const tabs: FilterTab[] = useMemo(() => [{
     id: "all",
     label: "全部",
     count: data.items.length,
-  }, ...groups.map(group => ({
+  }, ...groups.filter(group => group.id !== "all").map(group => ({
     id: group.id,
     label: group.label,
     count: group.sourceIds.reduce((sum, id) => sum + (data.stateById.get(id)?.items.length ?? 0), 0),

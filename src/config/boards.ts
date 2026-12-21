@@ -13,8 +13,14 @@ import { COLUMN_TO_CATEGORY, type CategoryBoardColumn } from "~/atoms/sourcePref
  * into an extra "More sources" group so no source is ever lost.
  */
 
+/**
+ * Board columns that can be rendered as a board page: the three top-level
+ * boards plus the upstream "focus" column, which lists the favorited sources.
+ */
+export type BoardColumnId = CategoryBoardColumn | "focus"
+
 export interface BoardMeta {
-  id: CategoryBoardColumn
+  id: BoardColumnId
   navLabel: string
   eyebrow: string
   title: string
@@ -23,7 +29,7 @@ export interface BoardMeta {
   itemSourceVariant: "accent" | "money" | "neutral"
 }
 
-export const BOARDS: Record<CategoryBoardColumn, BoardMeta> = {
+export const BOARDS: Record<CategoryBoardColumn, BoardMeta & { id: CategoryBoardColumn }> = {
   tech: {
     id: "tech",
     navLabel: "AI",
@@ -53,7 +59,22 @@ export const BOARDS: Record<CategoryBoardColumn, BoardMeta> = {
   },
 }
 
-export const NAV_BOARDS: BoardMeta[] = [BOARDS.tech, BOARDS.finance, BOARDS.other]
+export const NAV_BOARDS: (BoardMeta & { id: CategoryBoardColumn })[] = [BOARDS.tech, BOARDS.finance, BOARDS.other]
+
+/**
+ * Favorites board: the upstream "关注" column, rendered with this project's
+ * board layout. Its sources come from the shared primitive metadata atom
+ * (localStorage "metadata"), the same place upstream keeps them.
+ */
+export const FOCUS_BOARD: BoardMeta = {
+  id: "focus",
+  navLabel: "收藏",
+  eyebrow: "收藏 · 关注",
+  title: "收藏信号台",
+  question: "你收藏的源，最新的信号都在这里。",
+  sourceVariant: "accent",
+  itemSourceVariant: "accent",
+}
 
 export interface SourceGroup {
   id: string
@@ -188,6 +209,7 @@ export function getBoardGroups(column: ColumnID, boardSourceIds: SourceID[]): So
 
 export function getBoardMeta(column: ColumnID, fallbackName: string): BoardMeta {
   if (column === "tech" || column === "finance" || column === "other") return BOARDS[column]
+  if (column === "focus") return FOCUS_BOARD
   return {
     id: column as CategoryBoardColumn,
     navLabel: fallbackName,

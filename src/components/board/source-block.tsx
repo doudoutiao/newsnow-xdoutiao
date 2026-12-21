@@ -1,5 +1,5 @@
 import type { DragEvent, ReactNode } from "react"
-import { AlertTriangle, GripVertical, RefreshCw } from "lucide-react"
+import { AlertTriangle, GripVertical, RefreshCw, Star } from "lucide-react"
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
 import type { SignalItem } from "~/components/signalboard/types"
@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button"
 import { Skeleton } from "~/components/ui/skeleton"
 import { cn } from "~/lib/utils"
 import type { SourceState } from "~/hooks/useBoardSources"
+import { useFocusWith } from "~/hooks/useFocus"
 import { formatRelativeTime } from "~/lib/signal"
 import { sourceAccentStyle } from "~/lib/source-accent"
 import type { DropEdge } from "~/lib/source-order"
@@ -39,14 +40,16 @@ function statusText(state: SourceState): string {
 
 /**
  * Source block: one source per card in the board grid.
- * Header carries source identity, update state, drag handle and a per-source
- * refresh action; the body lists this source's own items (hottest = ranked,
+ * Header carries source identity, update state, a per-source refresh action,
+ * the upstream favorite toggle and the drag handle; the body lists this
+ * source's own items (hottest = ranked,
  * others = timeline). Every card wears its own monochromatic accent derived
  * from the source id: tinted card body, tinted header band, accent top bar,
  * tinted borders and dividers, icon frame, status dot, tag and rank badges.
  */
 export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
   const source = sources[id]
+  const { isFocused, toggleFocus } = useFocusWith(id)
   const items = state.items
   const isHottest = source?.type === "hottest"
   const currentState = state.isError && items.length === 0
@@ -126,6 +129,28 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => onRefresh(id)}
+            disabled={state.isFetching}
+            title={`刷新 ${source?.name ?? id}`}
+            aria-label={`刷新 ${source?.name ?? id}`}
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-ink-2 transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25 hover:text-src-ink disabled:opacity-50"
+          >
+            <RefreshCw className={cn("size-3.5 stroke-[1.5]", state.isFetching && "animate-spin")} aria-hidden />
+          </button>
+          {/* Upstream NewsNow favorite toggle: same slot, same fill/outline pair. */}
+          <button
+            type="button"
+            onClick={toggleFocus}
+            aria-pressed={isFocused}
+            data-source-favorite
+            title={isFocused ? `取消收藏 ${source?.name ?? id}` : `收藏 ${source?.name ?? id}`}
+            aria-label={isFocused ? `取消收藏 ${source?.name ?? id}` : `收藏 ${source?.name ?? id}`}
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-src-ink transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25"
+          >
+            <Star className={cn("size-4 stroke-[1.5]", isFocused && "fill-current")} aria-hidden />
+          </button>
           {drag
             ? (
                 <button
@@ -141,16 +166,6 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
                 </button>
               )
             : null}
-          <button
-            type="button"
-            onClick={() => onRefresh(id)}
-            disabled={state.isFetching}
-            title={`刷新 ${source?.name ?? id}`}
-            aria-label={`刷新 ${source?.name ?? id}`}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-ink-2 transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25 hover:text-src-ink disabled:opacity-50"
-          >
-            <RefreshCw className={cn("size-3.5 stroke-[1.5]", state.isFetching && "animate-spin")} aria-hidden />
-          </button>
         </div>
       </header>
 
