@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { DragEvent } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useAtom, useAtomValue } from "jotai"
@@ -12,6 +12,7 @@ import { Button } from "~/components/ui/button"
 import { useCreateTag } from "~/hooks/useCreateTag"
 import { useTheme } from "~/hooks/useTheme"
 import { SOURCE_DRAG_MIME } from "~/lib/source-order"
+import { TAG_DRAG_MIME, type TagDropEdge, moveTagInList, moveTagToEnd } from "~/lib/tag-order"
 import { cn } from "~/lib/utils"
 
 /**
@@ -34,6 +35,11 @@ export function Topbar() {
   const tags = prefs.tags
   const pathname = useRouterState({ select: state => state.location.pathname })
   const [dragOverTag, setDragOverTag] = useState<string | null>(null)
+  // Tag reorder drag: the pill being dragged and the pill it would land on.
+  const [dragTagId, setDragTagId] = useState<string | null>(null)
+  const [tagDropTarget, setTagDropTarget] = useState<{ id: string, edge: TagDropEdge } | null>(null)
+  const navRef = useRef<HTMLElement>(null)
+  const pointerXRef = useRef(0)
   const { createTag, atLimit } = useCreateTag({ openManager: true })
 
   const pathColumn = pathname.startsWith("/c/") ? pathname.slice(3).split("/")[0] : null
@@ -50,9 +56,16 @@ export function Topbar() {
   const hasSourceDrag = (event: DragEvent<HTMLElement>) =>
     Array.from(event.dataTransfer.types).includes(SOURCE_DRAG_MIME)
 
+  const hasTagDrag = (event: DragEvent<HTMLElement>) =>
+    Array.from(event.dataTransfer.types).includes(TAG_DRAG_MIME)
+
   // A drag can end outside any pill; listen globally so the highlight never sticks.
   useEffect(() => {
-    const clear = () => setDragOverTag(null)
+    const clear = () => {
+      setDragOverTag(null)
+      setDragTagId(null)
+      setTagDropTarget(null)
+    }
     window.addEventListener("dragend", clear)
     window.addEventListener("drop", clear)
     return () => {
@@ -61,7 +74,37 @@ export function Topbar() {
     }
   }, [])
 
+  /**
+   * Which side of the hovered pill the dragged tag would be inserted on.
+   */
+  const tagEdgeFromEvent = (event: DragEvent<HTMLElement>): TagDropEdge => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return event.clientX < rect.left + rect.width / 2 ? "before" : "after"
+  }
+
+  const handleTagDragStart = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
+    event.dataTransfer.setData(TAG_DRAG_MIME, tagId)
+    event.dataTransfer.setData("text/plain", tagId)
+    event.dataTransfer.effectAllowed = "move"
+    setDragTagId(tagId)
+    setTagDropTarget(null)
+  }
+
+  const handleTagDragEnd = () => {
+    setDragTagId(null)
+    setTagDropTarget(null)
+  }
+
   const handleTagDragOver = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
+    // A pill dragged over another pill reorders the tag list.
+    if (hasTagDrag(event)) {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = "move"
+      pointerXRef.current = event.clientX
+      const edge = tagEdgeFromEvent(event)
+      setTagDropTarget(prev => (prev && prev.id === tagId && prev.edge === edge ? prev : { id: tagId, edge }))
+      return
+    }
     if (!hasSourceDrag(event)) return
     if (tagId === activeTagId) {
       event.dataTransfer.dropEffect = "none"
@@ -73,13 +116,29 @@ export function Topbar() {
     setDragOverTag(prev => (prev === tagId ? prev : tagId))
   }
 
-  const handleTagDragLeave = (event: DragEvent<HTMLAnchorElement>) => {
+  const handleTagDragLeave = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
     const next = event.relatedTarget as Node | null
     if (next && event.currentTarget.contains(next)) return
     setDragOverTag(null)
+    setTagDropTarget(prev => (prev?.id === tagId ? null : prev))
   }
 
   const handleTagDrop = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
+    // A pill dropped on another pill moves it in the tag list.
+    if (hasTagDrag(event)) {
+      event.preventDefault()
+      const fromId = (dragTagId ?? event.dataTransfer.getData(TAG_DRAG_MIME)) as string
+      const edge = tagDropTarget?.id === tagId ? tagDropTarget.edge : tagEdgeFromEvent(event)
+      setDragTagId(null)
+      setTagDropTarget(null)
+      if (!fromId || fromId === tagId) return
+      setPrefs((prev) => {
+        const tags = moveTagInList(prev.tags, fromId, tagId, edge)
+        if (tags === prev.tags) return prev
+        return { ...prev, tags }
+      })
+      return
+    }
     if (!hasSourceDrag(event)) return
     event.preventDefault()
     setDragOverTag(null)
@@ -99,6 +158,50 @@ export function Topbar() {
       }
     })
   }
+
+  /**
+   * Dropping a pill on the empty space of the tag bar moves it to the end.
+   */
+  const handleNavDragOver = (event: DragEvent<HTMLElement>) => {
+    if (!hasTagDrag(event)) return
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+    pointerXRef.current = event.clientX
+  }
+
+  const handleNavDrop = (event: DragEvent<HTMLElement>) => {
+    if (!hasTagDrag(event)) return
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    const fromId = (dragTagId ?? event.dataTransfer.getData(TAG_DRAG_MIME)) as string
+    setDragTagId(null)
+    setTagDropTarget(null)
+    if (!fromId) return
+    setPrefs((prev) => {
+      const tags = moveTagToEnd(prev.tags, fromId)
+      if (tags === prev.tags) return prev
+      return { ...prev, tags }
+    })
+  }
+
+  // Auto-scroll the tag bar while a pill is dragged near its edges, so a long
+  // tag list can be reordered without leaving the bar.
+  useEffect(() => {
+    if (!dragTagId) return
+    const nav = navRef.current
+    if (!nav) return
+    let frame = 0
+    const step = () => {
+      const rect = nav.getBoundingClientRect()
+      const x = pointerXRef.current
+      if (x < rect.left + 56) nav.scrollLeft -= 14
+      else if (x > rect.right - 56) nav.scrollLeft += 14
+      frame = window.requestAnimationFrame(step)
+    }
+    frame = window.requestAnimationFrame(step)
+    return () => window.cancelAnimationFrame(frame)
+  }, [dragTagId])
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur-md">
@@ -125,26 +228,43 @@ export function Topbar() {
         </Link>
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
-          <nav aria-label="标签切换" className="flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1">
+          <nav
+            ref={navRef}
+            aria-label="标签切换"
+            className="flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1"
+            onDragOver={handleNavDragOver}
+            onDrop={handleNavDrop}
+          >
             {tags.map((tag) => {
               const active = isActive(tag.id)
               const dropActive = dragOverTag === tag.id
+              const dragging = dragTagId === tag.id
+              const dropEdge = tagDropTarget?.id === tag.id ? tagDropTarget.edge : null
               return (
                 <Link
                   key={tag.id}
                   to="/c/$column"
                   params={{ column: tag.id }}
                   aria-current={active ? "page" : undefined}
+                  draggable
+                  data-tag-id={tag.id}
+                  data-dragging={dragging ? "true" : undefined}
+                  data-drop-edge={dropEdge ?? undefined}
+                  onDragStart={event => handleTagDragStart(tag.id, event)}
+                  onDragEnd={handleTagDragEnd}
                   onDragOver={event => handleTagDragOver(tag.id, event)}
-                  onDragLeave={handleTagDragLeave}
+                  onDragLeave={event => handleTagDragLeave(tag.id, event)}
                   onDrop={event => handleTagDrop(tag.id, event)}
                   className={cn(
-                    "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
+                    "tag-pill whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
+                    dragging ? "cursor-grabbing" : "",
                     active
                       ? "bg-soft text-ink"
-                      : dropActive
-                        ? "bg-accent/15 text-ink ring-1 ring-accent/40"
-                        : "text-muted hover:bg-soft/70 hover:text-ink-2",
+                      : dropEdge
+                        ? "bg-accent/10 text-ink"
+                        : dropActive
+                          ? "bg-accent/15 text-ink ring-1 ring-accent/40"
+                          : "text-muted hover:bg-soft/70 hover:text-ink-2",
                   )}
                 >
                   {tag.name}

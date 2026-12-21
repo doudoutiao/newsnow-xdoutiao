@@ -143,6 +143,24 @@
   box-shadow: inset -3px 0 0 0 var(--src-accent), var(--shadow-lift);
 }
 
+/* Tag pill drag reorder feedback: dim the dragged pill and draw the
+ * insertion edge, mirroring the source card feedback above. */
+.tag-pill {
+  position: relative;
+}
+
+.tag-pill[data-dragging="true"] {
+  opacity: 0.45;
+}
+
+.tag-pill[data-drop-edge="before"] {
+  box-shadow: inset 3px 0 0 0 var(--color-accent);
+}
+
+.tag-pill[data-drop-edge="after"] {
+  box-shadow: inset -3px 0 0 0 var(--color-accent);
+}
+
 /* Source block accent container: an unusually narrow card hides the secondary
  * title pill instead of squeezing or overflowing it. */
 .source-block {
