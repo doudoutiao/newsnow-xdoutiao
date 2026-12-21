@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useAtom, useAtomValue } from "jotai"
 import { useNavigate } from "@tanstack/react-router"
-import { Check, ExternalLink, LogIn, LogOut, Minus, Plus, RotateCcw, Search, Star, X } from "lucide-react"
+import { Check, ExternalLink, LogIn, LogOut, Plus, RotateCcw, Search, Star, X } from "lucide-react"
 import { Homepage, Version } from "@shared/consts"
 import pinyin from "@shared/pinyin.json"
 import { sources } from "@shared/sources"
@@ -15,7 +15,6 @@ import {
 } from "~/atoms/sourcePrefs"
 import { FilterTabs } from "~/components/signalboard/filter-tabs"
 import { SourceIcon } from "~/components/source-icon"
-import { Button } from "~/components/ui/button"
 import { sourceAccentStyle } from "~/lib/source-accent"
 import { useCreateTag } from "~/hooks/useCreateTag"
 import { useLogin } from "~/hooks/useLogin"
@@ -30,7 +29,8 @@ interface Row {
   name: string
   title?: string
   desc?: string
-  hidden: boolean
+  /** Favorited sources are the ones that show up on a board. */
+  favorite: boolean
   tagIds: string[]
   keywords: string
 }
@@ -49,11 +49,10 @@ export function SourceManager() {
   const { loggedIn, login, logout, userInfo, enableLogin } = useLogin()
   const navigate = useNavigate()
   const focusSources = useAtomValue(focusSourcesAtom)
-  const { toggleFocus, isFocused } = useFocus()
+  const { toggleFocus, focus, isFocused } = useFocus()
 
   const [query, setQuery] = useState("")
   const [tagFilter, setTagFilter] = useState("all")
-  const [onlyHidden, setOnlyHidden] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const focusTagId = useAtomValue(focusTagIdAtom)
   const [, setFocusTagId] = useAtom(focusTagIdAtom)
@@ -108,12 +107,12 @@ export function SourceManager() {
         name: source.name,
         title: source.title,
         desc: source.desc,
-        hidden: prefs.hidden.includes(id),
+        favorite: focusSources.includes(id),
         tagIds: tags.filter(tag => (prefs.tagMembership[tag.id] ?? []).includes(id)).map(tag => tag.id),
         keywords: keywordParts.join(" ").toLowerCase(),
       }
     })
-  }, [prefs, tags])
+  }, [prefs, tags, focusSources])
 
   const counts = useMemo(() => {
     const result: Record<string, number> = {}
@@ -123,8 +122,6 @@ export function SourceManager() {
     return result
   }, [rows, tags])
 
-  const hiddenCount = prefs.hidden.length
-
   const filteredRows = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return rows.filter((row) => {
@@ -133,11 +130,10 @@ export function SourceManager() {
       } else if (tagFilter !== "all" && !row.tagIds.includes(tagFilter)) {
         return false
       }
-      if (onlyHidden && !row.hidden) return false
       if (needle && !row.keywords.includes(needle)) return false
       return true
     })
-  }, [onlyHidden, query, rows, tagFilter])
+  }, [query, rows, tagFilter])
 
   const untaggedCount = rows.filter(row => row.tagIds.length === 0).length
 
@@ -185,6 +181,7 @@ export function SourceManager() {
   }
 
   const toggleSourceTag = (sourceId: SourceID, tagId: string) => {
+    const added = !(prefs.tagMembership[tagId] ?? []).includes(sourceId)
     setPrefs((prev) => {
       const current = prev.tagMembership[tagId] ?? []
       const next = current.includes(sourceId)
@@ -193,21 +190,12 @@ export function SourceManager() {
       return {
         ...prev,
         tagMembership: { ...prev.tagMembership, [tagId]: next },
-        // Tagging a source brings it back onto the boards if it was removed.
-        hidden: next.includes(sourceId)
-          ? prev.hidden.filter(item => item !== sourceId)
-          : prev.hidden,
       }
     })
-  }
-
-  const toggleHidden = (id: SourceID) => {
-    setPrefs(prev => ({
-      ...prev,
-      hidden: prev.hidden.includes(id)
-        ? prev.hidden.filter(item => item !== id)
-        : [...prev.hidden, id],
-    }))
+    // Adding a source to a tag favorites it as well: the favorite star is the
+    // switch that decides whether a source shows up on a board, so tagging a
+    // source has to bring it onto that board right away.
+    if (added) focus(sourceId)
   }
 
   const resetPrefs = () => {
@@ -355,21 +343,6 @@ export function SourceManager() {
               label="标签筛选"
               size="sm"
             />
-            <button
-              type="button"
-              onClick={() => setOnlyHidden(value => !value)}
-              aria-pressed={onlyHidden}
-              title="只查看已从看板移出的来源"
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-label transition-colors duration-fast ease-out",
-                onlyHidden
-                  ? "border-accent/25 bg-accent/[0.09] text-ink"
-                  : "border-line bg-card text-muted hover:border-line-strong hover:text-ink-2",
-              )}
-            >
-              已移出
-              <span className="text-micro tnum text-muted">{hiddenCount}</span>
-            </button>
           </div>
         </div>
 
@@ -392,19 +365,25 @@ export function SourceManager() {
                         <SourceIcon id={row.id} name={row.name} className="size-7 rounded-md text-micro" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-dense font-medium text-ink">{row.name}</span>
+                            <span className={cn(
+                              "truncate text-dense font-medium",
+                              row.favorite ? "text-ink" : "text-ink-2",
+                            )}
+                            >
+                              {row.name}
+                            </span>
                             {row.title
                               ? (
                                   <span className="truncate text-label text-muted">{row.title}</span>
                                 )
                               : null}
-                            {row.hidden
-                              ? (
+                            {row.favorite
+                              ? null
+                              : (
                                   <span className="rounded bg-ink/[0.06] px-1.5 py-0.5 text-micro text-muted">
-                                    已移出
+                                    未收藏
                                   </span>
-                                )
-                              : null}
+                                )}
                           </div>
                           {row.desc
                             ? (
@@ -446,26 +425,13 @@ export function SourceManager() {
                           })}
                         </div>
 
-                        <Button
-                          variant={row.hidden ? "accent" : "ghost"}
-                          size="sm"
-                          className="h-7 px-2.5 text-micro"
-                          onClick={() => toggleHidden(row.id)}
-                          title={row.hidden ? "添加回看板" : "从看板移出"}
-                        >
-                          {row.hidden
-                            ? <Plus className="size-3 stroke-[1.6]" aria-hidden />
-                            : <Minus className="size-3 stroke-[1.6]" aria-hidden />}
-                          {row.hidden ? "添加" : "移出"}
-                        </Button>
-
-                        {/* Upstream NewsNow favorite toggle, as in its source list. */}
+                        {/* Favorite toggle: the single switch that puts a source on a board. */}
                         <button
                           type="button"
                           onClick={() => toggleFocus(row.id)}
                           aria-pressed={isFocused(row.id)}
                           data-source-favorite
-                          title={isFocused(row.id) ? `取消收藏 ${row.name}` : `收藏 ${row.name}`}
+                          title={isFocused(row.id) ? `取消收藏 · 从看板移除 ${row.name}` : `收藏 · 显示到看板 ${row.name}`}
                           aria-label={isFocused(row.id) ? `取消收藏 ${row.name}` : `收藏 ${row.name}`}
                           className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-src-ink transition-colors duration-fast ease-out hover:bg-src/15"
                         >

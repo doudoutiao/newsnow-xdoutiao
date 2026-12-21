@@ -10,6 +10,7 @@ import { BRAND_EN, BRAND_ZH } from "~/config/brand"
 import { MAX_TAGS, sourcePrefsAtom } from "~/atoms/sourcePrefs"
 import { Button } from "~/components/ui/button"
 import { useCreateTag } from "~/hooks/useCreateTag"
+import { useFocus } from "~/hooks/useFocus"
 import { useTheme } from "~/hooks/useTheme"
 import { SOURCE_DRAG_MIME } from "~/lib/source-order"
 import { TAG_DRAG_MIME, type TagDropEdge, moveTagInList, moveTagToEnd } from "~/lib/tag-order"
@@ -41,6 +42,7 @@ export function Topbar() {
   const navRef = useRef<HTMLElement>(null)
   const pointerXRef = useRef(0)
   const { createTag, atLimit } = useCreateTag({ openManager: true })
+  const { focus } = useFocus()
 
   const pathColumn = pathname.startsWith("/c/") ? pathname.slice(3).split("/")[0] : null
   // The home route opens the first tag, so that pill stays highlighted there.
@@ -144,6 +146,7 @@ export function Topbar() {
     setDragOverTag(null)
     const id = event.dataTransfer.getData(SOURCE_DRAG_MIME) as SourceID
     if (!id || !(sources as Record<string, unknown>)[id]) return
+    const added = !(prefs.tagMembership[tagId] ?? []).includes(id)
     setPrefs((prev) => {
       const current = prev.tagMembership[tagId] ?? []
       if (current.includes(id)) return prev
@@ -153,10 +156,11 @@ export function Topbar() {
           ...prev.tagMembership,
           [tagId]: [...current, id],
         },
-        // Tagging a source brings it back onto the boards if it was removed.
-        hidden: prev.hidden.filter(item => item !== id),
       }
     })
+    // A source that joins a tag is favorited as well, so it shows up on that
+    // board right away.
+    if (added) focus(id)
   }
 
   /**

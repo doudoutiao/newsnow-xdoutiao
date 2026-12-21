@@ -4,8 +4,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { RefreshCw } from "lucide-react"
 import { useTitle } from "react-use"
 import type { SourceID } from "@shared/types"
-import { currentColumnIDAtom, sourceManagerOpenAtom } from "~/atoms"
-import { primitiveMetadataAtom } from "~/atoms/primitiveMetadataAtom"
+import { currentColumnIDAtom, focusSourcesAtom, sourceManagerOpenAtom } from "~/atoms"
 import { getTagSourceIds, sourcePrefsAtom } from "~/atoms/sourcePrefs"
 import { SourceBlock } from "~/components/board/source-block"
 import { SourceGridSkeleton } from "~/components/board/source-block-skeleton"
@@ -51,7 +50,7 @@ export function BoardPage({ column }: { column: string }) {
 
   const [, setSourceManagerOpen] = useAtom(sourceManagerOpenAtom)
   const [prefs, setPrefs] = useAtom(sourcePrefsAtom)
-  const primitiveMetadata = useAtomValue(primitiveMetadataAtom)
+  const focusSources = useAtomValue(focusSourcesAtom)
   const { createTag } = useCreateTag({ openManager: true })
 
   const scope = useMemo(() => resolveBoardScope(column, prefs), [column, prefs])
@@ -66,11 +65,22 @@ export function BoardPage({ column }: { column: string }) {
 
   useTitle(brandTitle(meta?.title))
 
+  // The favorite star is the single switch for "shows up on a board": a tag
+  // board lists the sources that belong to the tag AND are favorited, and
+  // unfavoriting a source takes it off every board at once.
+  const favoriteIds = useMemo(() => new Set(focusSources), [focusSources])
+
+  const memberIds = useMemo<SourceID[]>(
+    () => (scope && scope.kind === "tag" ? getTagSourceIds(scope.tag.id, prefs) : []),
+    [scope, prefs],
+  )
+
   const sourceIds = useMemo<SourceID[]>(() => {
     if (!scope) return []
-    if (scope.kind === "focus") return orderBoardSources("focus", primitiveMetadata.data.focus ?? [], prefs)
-    return orderBoardSources(scope.tag.id, getTagSourceIds(scope.tag.id, prefs), prefs)
-  }, [scope, prefs, primitiveMetadata])
+    if (scope.kind === "focus") return orderBoardSources("focus", focusSources, prefs)
+    const visible = memberIds.filter(id => favoriteIds.has(id))
+    return orderBoardSources(scope.tag.id, visible, prefs)
+  }, [scope, prefs, memberIds, favoriteIds, focusSources])
 
   const groups = useMemo(() => (scope ? getBoardGroups(scope, sourceIds) : []), [scope, sourceIds])
   const data = useBoardSources(sourceIds)
@@ -208,19 +218,28 @@ export function BoardPage({ column }: { column: string }) {
     )
   }
 
+  // Two empty states for a tag board: the tag holds no source at all, or it
+  // holds sources that are not favorited yet.
   const emptyCopy = scope.kind === "focus"
     ? {
         title: "还没有收藏的来源",
-        description: "在任意源卡片上点星标即可收藏，收藏的源会出现在这里。",
+        description: "在任意源卡片上点星标即可收藏。收藏过的源会出现在这里，也会出现在它所属的标签看板上。",
         actionLabel: "打开更多",
         secondaryActionLabel: "新建标签",
       }
-    : {
-        title: `「${scope.tag.name}」标签下还没有源`,
-        description: "在「更多」里给源勾选这个标签，勾选即加入，这个信号台就会出现它的最新条目。",
-        actionLabel: "添加源",
-        secondaryActionLabel: "新建标签",
-      }
+    : memberIds.length === 0
+      ? {
+          title: `「${scope.tag.name}」标签下还没有源`,
+          description: "在「更多」里给源勾选这个标签，勾选即加入并自动收藏，这个看板就会出现它的最新条目。",
+          actionLabel: "添加源",
+          secondaryActionLabel: "新建标签",
+        }
+      : {
+          title: `「${scope.tag.name}」标签下的源还没收藏`,
+          description: "只有收藏过的源才会上看板。在「更多」里点星标收藏，收藏后就会出现在这里。",
+          actionLabel: "打开更多",
+          secondaryActionLabel: "新建标签",
+        }
 
   return (
     <section className="w-full">

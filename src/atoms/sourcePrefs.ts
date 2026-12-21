@@ -238,12 +238,17 @@ export const sourcePrefsAtom = atom(
   },
 )
 
-/** Sources of one tag, hidden sources removed. */
+/**
+ * Sources of one tag.
+ *
+ * Membership is only half of the story: a source also has to be favorited to
+ * show up on a board, and that second half is decided by the favorite list,
+ * not here.
+ */
 export function getTagSourceIds(tagId: string, prefs: SourcePrefs): SourceID[] {
-  const hidden = new Set(prefs.hidden)
   return (prefs.tagMembership[tagId] ?? []).filter((id) => {
     const source = sources[id]
-    return Boolean(source) && !source.redirect && !hidden.has(id)
+    return Boolean(source) && !source.redirect
   })
 }
 

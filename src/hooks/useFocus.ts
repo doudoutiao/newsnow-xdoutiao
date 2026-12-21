@@ -14,12 +14,20 @@ import { focusSourcesAtom } from "~/atoms"
 export function useFocus() {
   const [focusSources, setFocusSources] = useAtom(focusSourcesAtom)
   const toggleFocus = useCallback((id: SourceID) => {
-    setFocusSources(focusSources.includes(id) ? focusSources.filter(i => i !== id) : [...focusSources, id])
-  }, [setFocusSources, focusSources])
+    setFocusSources(current => (current.includes(id) ? current.filter(i => i !== id) : [...current, id]))
+  }, [setFocusSources])
+  /**
+   * Add a source to the favorites. Unlike the toggle this never removes a
+   * source, so it can be called whenever a source joins a tag.
+   */
+  const focus = useCallback((id: SourceID) => {
+    setFocusSources(current => (current.includes(id) ? current : [...current, id]))
+  }, [setFocusSources])
   const isFocused = useCallback((id: SourceID) => focusSources.includes(id), [focusSources])
 
   return {
     toggleFocus,
+    focus,
     isFocused,
   }
 }

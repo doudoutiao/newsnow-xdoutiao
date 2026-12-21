@@ -145,7 +145,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
             onClick={toggleFocus}
             aria-pressed={isFocused}
             data-source-favorite
-            title={isFocused ? `取消收藏 ${source?.name ?? id}` : `收藏 ${source?.name ?? id}`}
+            title={isFocused ? `取消收藏 · 从看板移除 ${source?.name ?? id}` : `收藏 · 显示到看板 ${source?.name ?? id}`}
             aria-label={isFocused ? `取消收藏 ${source?.name ?? id}` : `收藏 ${source?.name ?? id}`}
             className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-src-ink transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25"
           >
