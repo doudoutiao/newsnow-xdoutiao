@@ -41,6 +41,8 @@ export function Topbar() {
   const [tagDropTarget, setTagDropTarget] = useState<{ id: string, edge: TagDropEdge } | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const pointerXRef = useRef(0)
+  // A drag must not open the board: the click that follows a drag is ignored.
+  const suppressClickRef = useRef(false)
   const { createTag, atLimit } = useCreateTag({ openManager: true })
   const { focus } = useFocus()
 
@@ -93,6 +95,10 @@ export function Topbar() {
   }
 
   const handleTagDragEnd = () => {
+    suppressClickRef.current = true
+    window.setTimeout(() => {
+      suppressClickRef.current = false
+    }, 400)
     setDragTagId(null)
     setTagDropTarget(null)
   }
@@ -256,6 +262,13 @@ export function Topbar() {
                   data-drop-edge={dropEdge ?? undefined}
                   onDragStart={event => handleTagDragStart(tag.id, event)}
                   onDragEnd={handleTagDragEnd}
+                  onClick={(event) => {
+                    // Dragging a pill reorders the tag list, it never opens a board.
+                    if (!suppressClickRef.current) return
+                    event.preventDefault()
+                    event.stopPropagation()
+                    suppressClickRef.current = false
+                  }}
                   onDragOver={event => handleTagDragOver(tag.id, event)}
                   onDragLeave={event => handleTagDragLeave(tag.id, event)}
                   onDrop={event => handleTagDrop(tag.id, event)}
