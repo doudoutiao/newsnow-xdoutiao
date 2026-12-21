@@ -16,7 +16,7 @@ export default defineConfig({
     },
   },
   plugins: [
-    // https://github.com/unjs/nitro/blob/v2/src/core/config/resolvers/imports.ts
+    // 📌 https://github.com/unjs/nitro/blob/v2/src/core/config/resolvers/imports.ts
     unimport.vite({
       imports: [],
       presets: [
@@ -26,7 +26,7 @@ export default defineConfig({
         },
       ],
       dirs: ["server/utils", "shared"],
-      // dts: false,
+      // 🚧 dts: false,
     }),
   ],
 })

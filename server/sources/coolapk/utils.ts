@@ -1,4 +1,4 @@
-// https://github.com/DIYgod/RSSHub/blob/master/lib/routes/coolapk/utils.ts
+// 📌 https://github.com/DIYgod/RSSHub/blob/master/lib/routes/coolapk/utils.ts
 function getRandomDEVICE_ID() {
   const r = [10, 6, 6, 6, 14]
   const id = r.map(i => Math.random().toString(36).substring(2, i))

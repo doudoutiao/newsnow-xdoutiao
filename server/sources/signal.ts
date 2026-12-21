@@ -2,42 +2,43 @@ import * as cheerio from "cheerio"
 import type { NewsItem } from "@shared/types"
 
 /**
- * 「信号台」新增信号源（2026-12 改造）
+ * 📌 Signal sources added for this fork (2026-12 rework)
+ * ---------------------------------------------------------------------------
+ * They all live in this file and every source id is prefixed with `signal-`, so
+ * they never collide with the upstream ids; the id must match the key in
+ * shared/pre-sources.ts exactly, otherwise /api/s treats the source as invalid.
  *
- * 全部集中在本文件，源 id 一律以 `signal-` 前缀，避免与上游 id 冲突；
- * id 必须与 shared/pre-sources.ts 里的键完全一致，否则 /api/s 会判定为无效源。
- *
- * AI 看板（column: tech）
- *   signal-arxiv-ai     arXiv cs.AI 最新论文
- *   signal-openai        OpenAI 官方新闻
- *   signal-anthropic     Anthropic 官方 newsroom（无官方 RSS，解析列表页）
+ * AI board (column: tech)
+ *   signal-arxiv-ai     the latest arXiv cs.AI papers
+ *   signal-openai        the official OpenAI news
+ *   signal-anthropic     the official Anthropic newsroom (no official RSS, the list page is parsed)
  *   signal-hn-show       Hacker News Show HN
- *   signal-ruanyifeng    阮一峰的网络日志
+ *   signal-ruanyifeng    the web log of Ruan Yifeng
  *
- * 金融看板（column: finance）
- *   signal-cnbc          CNBC 头条
- *   signal-marketwatch   MarketWatch 头条
- *   signal-investing     Investing.com 快讯（国内直连 403，部署在境外节点可正常抓取）
+ * Finance board (column: finance)
+ *   signal-cnbc          the CNBC headlines
+ *   signal-marketwatch   the MarketWatch headlines
+ *   signal-investing     the Investing.com news flashes (blocked with 403 from mainland China, a node outside the mainland fetches them fine)
  */
 
-// ===== AI / 科技 =====
+// 📌 ===== AI / tech =====
 
-// arXiv 官方 RSS（http://export.arxiv.org/rss/cs.AI）在周末会返回空 feed，
-// 因此改用官方 API（同样是 Atom），任何一天都有最新论文。
+// 📌 The official arXiv RSS (http://export.arxiv.org/rss/cs.AI) returns an empty feed on weekends,
+// 📌 so the official API is used instead (also Atom); it has the newest papers every day.
 const arxivAI = defineRSSSource("https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=30")
 
-// OpenAI 官方新闻 RSS
+// 📌 The official OpenAI news RSS
 const openai = defineRSSSource("https://openai.com/news/rss.xml")
 
-// 阮一峰的网络日志（Atom）
+// 📌 The web log of Ruan Yifeng (Atom)
 const ruanyifeng = defineRSSSource("https://www.ruanyifeng.com/blog/atom.xml")
 
-// Hacker News Show HN：HN 官方 /show.rss 在部分网络环境被 403，
-// hnrss.org 支持 q= 过滤，等价于 Show HN 过滤。
+// 📌 Hacker News Show HN: the official HN /show.rss is blocked with 403 in some networks,
+// 📌 hnrss.org supports a q= filter, which is equivalent to the Show HN filter.
 const hnShow = defineRSSSource("https://hnrss.org/newest?q=show&points=100")
 
-// Anthropic 官方博客没有可用 RSS（/engineering/rss.xml、/news/rss.xml 均 404），
-// 改为解析其 newsroom 列表页（服务端渲染，可直接取到标题与链接）。
+// 📌 The official Anthropic blog has no usable RSS (/engineering/rss.xml and /news/rss.xml both return 404),
+// 📌 so its newsroom list page is parsed instead (server rendered, the title and the link are right there).
 const anthropic = defineSource(async () => {
   const response: any = await myFetch("https://www.anthropic.com/news")
   const $ = cheerio.load(response)
@@ -61,26 +62,26 @@ const anthropic = defineSource(async () => {
   return news
 })
 
-// ===== 金融 =====
+// 📌 ===== Finance =====
 
-// CNBC 头条（官方 RSS）
+// 📌 The CNBC headlines (official RSS)
 const cnbc = defineRSSSource("https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114")
 
-// MarketWatch 头条（官方 RSS，Dow Jones 内容分发）
+// 📌 The MarketWatch headlines (official RSS, Dow Jones content)
 const marketwatch = defineRSSSource("https://feeds.content.dowjones.io/public/rss/mw_topstories")
 
-// Investing.com 快讯（官方 RSS；国内出口 IP 会被 Cloudflare 403，境外节点正常）
+// 📌 The Investing.com news flashes (official RSS; Cloudflare blocks mainland China IPs with 403, other nodes are fine)
 const investing = defineRSSSource("https://www.investing.com/rss/news.rss")
 
-// ===== 模型厂商官方动态 =====
+// 📌 ===== Official model vendor news =====
 
-// 阿里通义千问 Qwen：官方博客（GitHub Pages，Jekyll Atom feed）
+// 📌 Alibaba Tongyi Qianwen (Qwen): the official blog (GitHub Pages, Jekyll Atom feed)
 const qwen = defineRSSSource("https://qwenlm.github.io/blog/index.xml")
 
-// Google Gemini：blog.google 的 AI 分类官方 RSS
+// 📌 Google Gemini: the official RSS of the AI category on blog.google
 const gemini = defineRSSSource("https://blog.google/technology/ai/rss/")
 
-// 月之暗面 Kimi：官网无 RSS，解析官方博客列表页（服务端渲染）
+// 📌 Moonshot Kimi: the site has no RSS, the official blog list page is parsed (server rendered)
 const kimi = defineSource(async () => {
   const response: any = await myFetch("https://www.kimi.com/en/blog/")
   const $ = cheerio.load(response)
@@ -105,7 +106,7 @@ const kimi = defineSource(async () => {
   return news
 })
 
-// MiniMax：官网无 RSS，解析官方 news 列表页（服务端渲染）
+// 📌 MiniMax: the site has no RSS, the official news list page is parsed (server rendered)
 const minimax = defineSource(async () => {
   const response: any = await myFetch("https://www.minimaxi.com/news")
   const $ = cheerio.load(response)
@@ -130,8 +131,8 @@ const minimax = defineSource(async () => {
   return news
 })
 
-// 字节 Seed：博客列表页是纯客户端渲染（SSR 拿不到标题），
-// 改用官方 sitemap.xml 取 /blog/ 条目与更新时间，标题由 slug 生成。
+// 📌 ByteDance Seed: the blog list page is rendered on the client only (SSR has no title),
+// 📌 so the official sitemap.xml is used to get the /blog/ entries and their update time; the title is derived from the slug.
 const seed = defineSource(async () => {
   const xml: any = await myFetch("https://seed.bytedance.com/sitemap.xml", { responseType: "text" })
   const news: NewsItem[] = []

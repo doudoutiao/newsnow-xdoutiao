@@ -2,7 +2,7 @@ import type { SourceID } from "@shared/types"
 import type { Update } from "./types"
 
 /**
- * Favorited sources, stored in the shared primitive metadata atom under the
+ * 📌 Favorited sources, stored in the shared primitive metadata atom under the
  * localStorage "metadata" key - the same place upstream keeps them.
  */
 export const focusSourcesAtom = atom((get) => {
@@ -19,14 +19,14 @@ export const focusSourcesAtom = atom((get) => {
   })
 })
 
-/** The board that is currently open ("focus" or a tag id). */
+/** 📌 The board that is currently open ("focus" or a tag id). */
 export const currentColumnIDAtom = atom<string>("")
 
-/** Whether the "More" source manager dialog is open. */
+/** 📌 Whether the "More" source manager dialog is open. */
 export const sourceManagerOpenAtom = atom(false)
 
 /**
- * The tag whose name field should be focused, set right after a tag was
+ * 📌 The tag whose name field should be focused, set right after a tag was
  * created so the user can name it without hunting for the row.
  */
 export const focusTagIdAtom = atom<string | null>(null)

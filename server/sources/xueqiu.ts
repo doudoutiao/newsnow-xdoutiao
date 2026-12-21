@@ -6,7 +6,7 @@ interface StockRes {
       name: string
       percent: number
       exchange: string
-      // 1
+      // 📌 1
       ad: number
     }[]
 

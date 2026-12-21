@@ -1,11 +1,11 @@
 import type { SourceID } from "@shared/types"
 
-/** Drag payload MIME type shared by source cards and the top-bar board tabs. */
+/** 📌 Drag payload MIME type shared by source cards and the top-bar board tabs. */
 export const SOURCE_DRAG_MIME = "application/x-newsnow-source"
 
 export type DropEdge = "before" | "after"
 
-/** Move one id before/after another id inside a flat list. */
+/** 📌 Move one id before/after another id inside a flat list. */
 export function moveSourceInList(
   ids: SourceID[],
   fromId: SourceID,
@@ -23,7 +23,7 @@ export function moveSourceInList(
 }
 
 /**
- * Reorder the visible (filtered) subset and map it back onto the full board
+ * 📌 Reorder the visible (filtered) subset and map it back onto the full board
  * order, so ids hidden by an active category pill keep their slots.
  */
 export function reorderVisibleSourceIds(

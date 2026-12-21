@@ -30,7 +30,7 @@
     transition: transform var(--duration-fast) var(--ease-out);
   }
 
-  /* Soft press feedback: 1px settle, no bounce or scale jump. */
+  /* 📌 Soft press feedback: 1px settle, no bounce or scale jump. */
   button:not(:disabled):active {
     transform: translateY(1px);
   }
@@ -46,13 +46,13 @@
   }
 }
 
-/* Tabular digits keep numeric columns from jittering when values change. */
+/* 📌 Tabular digits keep numeric columns from jittering when values change. */
 .tnum {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-/* Staggered entrance: opacity + 6px rise, no scale, no bounce. */
+/* 📌 Staggered entrance: opacity + 6px rise, no scale, no bounce. */
 @keyframes sb-enter {
   from { opacity: 0; transform: translate3d(0, 6px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -83,22 +83,22 @@
   animation-delay: calc(var(--sb-index, 0) * var(--stagger-step));
 }
 
-/* Panel / overlay / toast entrances: short fade + 6px settle, no bounce. */
+/* 📌 Panel / overlay / toast entrances: short fade + 6px settle, no bounce. */
 .sb-panel-enter { animation: sb-panel-enter var(--duration-hover) var(--ease-out) both; }
 .sb-backdrop-enter { animation: sb-fade-in var(--duration-hover) var(--ease-out) both; }
 .sb-toast-enter { animation: sb-toast-enter var(--duration-hover) var(--ease-out) both; }
 
-/* Auto-refresh hairline: slim accent sweep, never shifts layout. */
+/* 📌 Auto-refresh hairline: slim accent sweep, never shifts layout. */
 .sb-progress-run { animation: sb-progress 1.35s var(--ease-in-out) infinite; }
 
-/* Responsive source grid: columns follow the container width (auto-fill),
+/* 📌 Responsive source grid: columns follow the container width (auto-fill),
  * so wider windows or zooming out reveal more columns without fixed
  * breakpoints. 276px minimum keeps 4 columns at 1280px and 5 at 1536px. */
 .source-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(276px, 100%), 1fr));
 }
 
-/* Per-source monochromatic card surface (Adobe Color Monochromatic harmony):
+/* 📌 Per-source monochromatic card surface (Adobe Color Monochromatic harmony):
  * one hue per source, with tinted body, header band, accent top bar, tinted
  * borders and dividers derived by color-mix from the same hue. */
 .source-card {
@@ -108,7 +108,7 @@
     calc(var(--src-l) + var(--src-l-offset, 0%))
   );
   background-color: color-mix(in srgb, var(--src-accent) var(--src-surface-mix), var(--color-card));
-  /* Soft top sheen over the tinted body (alpha <= 0.08, no glow). */
+  /* 📌 Soft top sheen over the tinted body (alpha <= 0.08, no glow). */
   background-image: radial-gradient(
     120% 70% at 50% 0%,
     color-mix(in srgb, var(--src-accent) 8%, transparent),
@@ -130,7 +130,7 @@
   border-color: color-mix(in srgb, var(--src-accent) var(--src-line-mix), transparent);
 }
 
-/* Drag reorder feedback: dim the dragged card and draw an insertion edge. */
+/* 📌 Drag reorder feedback: dim the dragged card and draw an insertion edge. */
 .source-card[data-dragging="true"] {
   opacity: 0.45;
 }
@@ -143,7 +143,7 @@
   box-shadow: inset -3px 0 0 0 var(--src-accent), var(--shadow-lift);
 }
 
-/* Tag pill drag reorder feedback: dim the dragged pill and draw the
+/* 📌 Tag pill drag reorder feedback: dim the dragged pill and draw the
  * insertion edge, mirroring the source card feedback above. */
 .tag-pill {
   position: relative;
@@ -161,7 +161,7 @@
   box-shadow: inset -3px 0 0 0 var(--color-accent);
 }
 
-/* Source block accent container: an unusually narrow card hides the secondary
+/* 📌 Source block accent container: an unusually narrow card hides the secondary
  * title pill instead of squeezing or overflowing it. */
 .source-block {
   container-type: inline-size;
@@ -173,7 +173,7 @@
   }
 }
 
-/* Native scrollbar: thin, low-contrast and theme-aware. */
+/* 📌 Native scrollbar: thin, low-contrast and theme-aware. */
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
@@ -193,7 +193,7 @@
   background: transparent;
 }
 
-/* Respect the system reduced-motion setting. */
+/* 📌 Respect the system reduced-motion setting. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

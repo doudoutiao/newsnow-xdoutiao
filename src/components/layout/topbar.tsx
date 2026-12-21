@@ -17,7 +17,7 @@ import { TAG_DRAG_MIME, type TagDropEdge, moveTagInList, moveTagToEnd } from "~/
 import { cn } from "~/lib/utils"
 
 /**
- * Top bar: brand, the user's tag pills, the light/dark theme toggle and the
+ * 📌 Top bar: brand, the user's tag pills, the light/dark theme toggle and the
  * "More" source manager trigger.
  *
  * The navigation holds the tags only - there is no global "all" board, so a
@@ -36,24 +36,24 @@ export function Topbar() {
   const tags = prefs.tags
   const pathname = useRouterState({ select: state => state.location.pathname })
   const [dragOverTag, setDragOverTag] = useState<string | null>(null)
-  // Tag reorder drag: the pill being dragged and the pill it would land on.
+  // 📌 Tag reorder drag: the pill being dragged and the pill it would land on.
   const [dragTagId, setDragTagId] = useState<string | null>(null)
   const [tagDropTarget, setTagDropTarget] = useState<{ id: string, edge: TagDropEdge } | null>(null)
   const navRef = useRef<HTMLElement>(null)
   const pointerXRef = useRef(0)
-  // A drag must not open the board: the click that follows a drag is ignored.
+  // 📌 A drag must not open the board: the click that follows a drag is ignored.
   const suppressClickRef = useRef(false)
   const { createTag, atLimit } = useCreateTag({ openManager: true })
   const { focus } = useFocus()
 
   const pathColumn = pathname.startsWith("/c/") ? pathname.slice(3).split("/")[0] : null
-  // The home route opens the first tag, so that pill stays highlighted there.
+  // 📌 The home route opens the first tag, so that pill stays highlighted there.
   const activeTagId = pathColumn ?? (pathname === "/" ? tags[0]?.id ?? null : null)
 
   const isActive = (tagId: string) => activeTagId === tagId
 
-  // While no tag holds a source the app is still empty, so the new-tag entry
-  // is highlighted to make the first step obvious.
+  // 📌 While no tag holds a source the app is still empty, so the new-tag entry
+  // 📌 is highlighted to make the first step obvious.
   const isEmpty = tags.length === 0
     || tags.every(tag => (prefs.tagMembership[tag.id] ?? []).length === 0)
 
@@ -63,7 +63,7 @@ export function Topbar() {
   const hasTagDrag = (event: DragEvent<HTMLElement>) =>
     Array.from(event.dataTransfer.types).includes(TAG_DRAG_MIME)
 
-  // A drag can end outside any pill; listen globally so the highlight never sticks.
+  // 📌 A drag can end outside any pill; listen globally so the highlight never sticks.
   useEffect(() => {
     const clear = () => {
       setDragOverTag(null)
@@ -79,7 +79,7 @@ export function Topbar() {
   }, [])
 
   /**
-   * Which side of the hovered pill the dragged tag would be inserted on.
+   * 📌 Which side of the hovered pill the dragged tag would be inserted on.
    */
   const tagEdgeFromEvent = (event: DragEvent<HTMLElement>): TagDropEdge => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -104,7 +104,7 @@ export function Topbar() {
   }
 
   const handleTagDragOver = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
-    // A pill dragged over another pill reorders the tag list.
+    // 📌 A pill dragged over another pill reorders the tag list.
     if (hasTagDrag(event)) {
       event.preventDefault()
       event.dataTransfer.dropEffect = "move"
@@ -132,7 +132,7 @@ export function Topbar() {
   }
 
   const handleTagDrop = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
-    // A pill dropped on another pill moves it in the tag list.
+    // 📌 A pill dropped on another pill moves it in the tag list.
     if (hasTagDrag(event)) {
       event.preventDefault()
       const fromId = (dragTagId ?? event.dataTransfer.getData(TAG_DRAG_MIME)) as string
@@ -164,13 +164,13 @@ export function Topbar() {
         },
       }
     })
-    // A source that joins a tag is favorited as well, so it shows up on that
-    // board right away.
+    // 📌 A source that joins a tag is favorited as well, so it shows up on that
+    // 📌 board right away.
     if (added) focus(id)
   }
 
   /**
-   * Dropping a pill on the empty space of the tag bar moves it to the end.
+   * 📌 Dropping a pill on the empty space of the tag bar moves it to the end.
    */
   const handleNavDragOver = (event: DragEvent<HTMLElement>) => {
     if (!hasTagDrag(event)) return
@@ -195,8 +195,8 @@ export function Topbar() {
     })
   }
 
-  // Auto-scroll the tag bar while a pill is dragged near its edges, so a long
-  // tag list can be reordered without leaving the bar.
+  // 📌 Auto-scroll the tag bar while a pill is dragged near its edges, so a long
+  // 📌 tag list can be reordered without leaving the bar.
   useEffect(() => {
     if (!dragTagId) return
     const nav = navRef.current
@@ -263,7 +263,7 @@ export function Topbar() {
                   onDragStart={event => handleTagDragStart(tag.id, event)}
                   onDragEnd={handleTagDragEnd}
                   onClick={(event) => {
-                    // Dragging a pill reorders the tag list, it never opens a board.
+                    // 📌 Dragging a pill reorders the tag list, it never opens a board.
                     if (!suppressClickRef.current) return
                     event.preventDefault()
                     event.stopPropagation()

@@ -30,7 +30,7 @@ import { type DropEdge, SOURCE_DRAG_MIME, reorderVisibleSourceIds } from "~/lib/
 import { cn } from "~/lib/utils"
 
 /**
- * One board page: board header + group pills + a source-block grid
+ * 📌 One board page: board header + group pills + a source-block grid
  * (one card per source, in the original NewsNow layout). Shared by the
  * favorite board and the user tag boards.
  *
@@ -65,9 +65,9 @@ export function BoardPage({ column }: { column: string }) {
 
   useTitle(brandTitle(meta?.title))
 
-  // The favorite star is the single switch for "shows up on a board": a tag
-  // board lists the sources that belong to the tag AND are favorited, and
-  // unfavoriting a source takes it off every board at once.
+  // 📌 The favorite star is the single switch for "shows up on a board": a tag
+  // 📌 board lists the sources that belong to the tag AND are favorited, and
+  // 📌 unfavoriting a source takes it off every board at once.
   const favoriteIds = useMemo(() => new Set(focusSources), [focusSources])
 
   const memberIds = useMemo<SourceID[]>(
@@ -98,7 +98,7 @@ export function BoardPage({ column }: { column: string }) {
     return sourceIds.filter(id => allowed.has(id))
   }, [activeGroup, sourceIds])
 
-  // Drag reorder state: id being dragged and the card/edge currently hovered.
+  // 📌 Drag reorder state: id being dragged and the card/edge currently hovered.
   const [dragId, setDragId] = useState<SourceID | null>(null)
   const [dropTarget, setDropTarget] = useState<{ id: SourceID, edge: DropEdge } | null>(null)
 
@@ -118,8 +118,8 @@ export function BoardPage({ column }: { column: string }) {
   const handleDragStart = (id: SourceID, event: DragEvent<HTMLElement>) => {
     event.dataTransfer.setData(SOURCE_DRAG_MIME, id)
     event.dataTransfer.setData("text/plain", id)
-    // "copyMove" so a card can also be dropped on a top-bar tag pill, which
-    // copies the source into that tag instead of moving it.
+    // 📌 "copyMove" so a card can also be dropped on a top-bar tag pill, which
+    // 📌 copies the source into that tag instead of moving it.
     event.dataTransfer.effectAllowed = "copyMove"
     setDragId(id)
     setDropTarget(null)
@@ -218,8 +218,8 @@ export function BoardPage({ column }: { column: string }) {
     )
   }
 
-  // Two empty states for a tag board: the tag holds no source at all, or it
-  // holds sources that are not favorited yet.
+  // 📌 Two empty states for a tag board: the tag holds no source at all, or it
+  // 📌 holds sources that are not favorited yet.
   const emptyCopy = scope.kind === "focus"
     ? {
         title: "还没有收藏的来源",

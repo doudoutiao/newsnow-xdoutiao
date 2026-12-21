@@ -8,10 +8,10 @@ type UpdateStateListener = (state: PwaUpdateState) => void
 const PENDING_KEY = "newsnow:pwa-update-pending"
 const SUCCESS_KEY = "newsnow:pwa-update-successful"
 
-// 清理旧版本（useRegisterSW 时代）遗留的标记
+// 🐛 Clean up the flags left behind by the old version (the useRegisterSW era)
 localStorage.removeItem("updated")
 
-// 浏览器默认只在页面加载时检查 SW 更新，定时检查让长时间打开的页面也能拿到更新
+// 📌 The browser only checks for service worker updates while the page loads, the periodic check also gets the updates into a long-lived tab
 const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000
 
 const pendingAtStartup = localStorage.getItem(PENDING_KEY) === "true"
@@ -81,7 +81,7 @@ const updateServiceWorker = registerSW({
   onNeedRefresh() {
     updateDetected = true
     markPwaUpdateReady(() => updateServiceWorker(true))
-    // 上次启动时就已检测到更新但未能应用，这次直接更新
+    // 📌 The update was already detected on the last start but could not be applied, so apply it now
     if (pendingAtStartup) applyUpdate()
   },
   onRegisteredSW(_swUrl, registration) {
@@ -89,14 +89,14 @@ const updateServiceWorker = registerSW({
 
     setInterval(() => {
       registration.update().catch(() => {
-        // registration 可能已被注销，忽略即可
+        // ⚠️ The registration may already be gone, just ignore it
       })
     }, UPDATE_CHECK_INTERVAL)
 
     if (!pendingAtStartup) return
 
     queueMicrotask(() => {
-      // 待应用的更新已经完成（SW 已是最新且没有等待中的新 SW）
+      // 📌 The pending update is done (the service worker is current and no new one is waiting)
       if (!updateDetected && !registration.waiting && !registration.installing) {
         markPwaUpdateSuccessful()
       }

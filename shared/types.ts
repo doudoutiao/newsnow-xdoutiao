@@ -2,13 +2,13 @@ import type { columns, fixedColumnIds } from "./metadata"
 import type { originSources } from "./pre-sources"
 
 /**
- * Legacy display color name kept for upstream source definitions and sources.json.
+ * 📌 Legacy display color name kept for upstream source definitions and sources.json.
  * The new UI uses only semantic colors (accent / money / warn / neutral) and no longer
  * generates styles from this field.
  */
 export type Color = "primary" | "slate" | "gray" | "zinc" | "neutral" | "stone" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink" | "rose"
 
-/** The three board categories: AI / Finance / Other */
+/** 📌 The three board categories: AI / Finance / Other */
 export type SourceCategory = "ai" | "finance" | "other"
 
 type ConstSources = typeof originSources
@@ -29,7 +29,7 @@ export type AllSourceID = {
   } | Key : Key
 }[MainSourceID]
 
-// export type DisabledSourceID = Exclude<SourceID, MainSourceID>
+// 📌 export type DisabledSourceID = Exclude<SourceID, MainSourceID>
 
 export type ColumnID = keyof typeof columns
 export type Metadata = Record<ColumnID, Column>
@@ -47,45 +47,45 @@ export interface OriginSource extends Partial<Omit<Source, "name" | "redirect">>
   name: string
   sub?: Record<string, {
     /**
-     * Subtitle 小标题
+     * 📌 Subtitle
      */
     title: string
-    // type?: "hottest" | "realtime"
-    // desc?: string
-    // column?: ManualColumnID
-    // color?: Color
-    // home?: string
-    // disable?: boolean
-    // interval?: number
+    // 📌 type?: "hottest" | "realtime"
+    // 📌 desc?: string
+    // 📌 column?: ManualColumnID
+    // 📌 color?: Color
+    // 📌 home?: string
+    // 📌 disable?: boolean
+    // 📌 interval?: number
   } & Partial<Omit<Source, "title" | "name" | "redirect">>>
 }
 
 export interface Source {
   name: string
   /**
-   * 刷新的间隔时间
+   * 📌 Refresh interval
    */
   interval: number
   color: Color
 
   /**
-   * Subtitle 小标题
+   * 📌 Subtitle
    */
   title?: string
   desc?: string
   /**
-   * Default normal timeline
+   * 📌 Default normal timeline
    */
   type?: "hottest" | "realtime"
   column?: HiddenColumnID
   /**
-   * Default tag membership seed (ai / finance / other). The three default tags
+   * 📌 Default tag membership seed (ai / finance / other). The three default tags
    * are named after these; users can rename them and add their own tags.
    */
   category?: SourceCategory
   home?: string
   /**
-   * @default false
+   * 📌 @default false
    */
   disable?: boolean | "cf"
   redirect?: SourceID
@@ -97,7 +97,7 @@ export interface Column {
 }
 
 export interface NewsItem {
-  id: string | number // unique
+  id: string | number // 📌 unique
   title: string
   url: string
   mobileUrl?: string

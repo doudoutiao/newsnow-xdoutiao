@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss"
 
 /**
- * NewsNow Signal Board Tailwind config (Tailwind v3.4)
+ * 🎨 NewsNow Signal Board Tailwind config (Tailwind v3.4)
  * ---------------------------------------------------------------------------
  * Follows the signalboard-ui token mapping convention: every color comes from
  * src/styles/tokens.css, with no second palette here. Dark is the default theme;
@@ -34,8 +34,8 @@ const config: Config = {
         "warn": "rgb(var(--color-warn-rgb) / <alpha-value>)",
         "tip": "rgb(var(--color-tip-rgb) / <alpha-value>)",
         "live": "rgb(var(--color-live-rgb) / <alpha-value>)",
-        // Per-source monochromatic accent: hue/offsets come from the source id,
-        // base saturation/lightness from theme tokens (--src-s / --src-l).
+        // 🎨 Per-source monochromatic accent: hue/offsets come from the source id,
+        // 🎨 base saturation/lightness from theme tokens (--src-s / --src-l).
         "src": "hsl(var(--src-h, 220) calc(var(--src-s) + var(--src-s-offset, 0%)) calc(var(--src-l) + var(--src-l-offset, 0%)) / <alpha-value>)",
         "src-ink": "hsl(var(--src-h, 220) calc(var(--src-s) + var(--src-s-offset, 0%)) calc(var(--src-ink-l) + var(--src-l-offset, 0%)) / <alpha-value>)",
       },
@@ -76,7 +76,7 @@ const config: Config = {
         pop: "var(--shadow-pop)",
       },
       transitionTimingFunction: {
-        // Critically damped spring (no overshoot, no bounce)
+        // 🎨 Critically damped spring (no overshoot, no bounce)
         "spring": "var(--ease-spring)",
         "spring-fast": "var(--ease-spring-fast)",
         "out": "var(--ease-out)",
@@ -90,7 +90,7 @@ const config: Config = {
         morph: "var(--duration-morph)",
       },
       keyframes: {
-        // Entrance: opacity + 6px offset only, no scale, no bounce
+        // 🎨 Entrance: opacity + 6px offset only, no scale, no bounce
         "sb-enter": {
           from: { opacity: "0", transform: "translate3d(0, 6px, 0)" },
           to: { opacity: "1", transform: "translate3d(0, 0, 0)" },

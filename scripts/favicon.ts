@@ -29,7 +29,7 @@ async function main() {
       try {
         const icon = join(iconsDir, `${id}.png`)
         if (fs.existsSync(icon)) {
-          // consola.info(`${id}: icon exists. skip.`)
+          // 📌 consola.info(`${id}: icon exists. skip.`)
           return
         }
         if (!source.home) return

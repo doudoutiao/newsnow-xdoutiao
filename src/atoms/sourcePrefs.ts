@@ -3,7 +3,7 @@ import { sources } from "@shared/sources"
 import type { SourceCategory, SourceID } from "@shared/types"
 
 /**
- * Per-source local preferences: user-defined tags, per-tag source membership,
+ * 📌 Per-source local preferences: user-defined tags, per-tag source membership,
  * the hidden list and the per-board drag order.
  * ---------------------------------------------------------------------------
  * Everything lives in localStorage under "newsnow-source-prefs", so it stays
@@ -19,29 +19,29 @@ import type { SourceCategory, SourceID } from "@shared/types"
  * user configured is lost.
  */
 
-/** Maximum number of tags a user can keep. */
+/** 📌 Maximum number of tags a user can keep. */
 export const MAX_TAGS = 10
 
-/** Group set a tag uses to render its internal filter pills. */
+/** 📌 Group set a tag uses to render its internal filter pills. */
 export type TagGroupSet = "ai" | "finance" | "other"
 
 export interface SourceTag {
-  /** Stable id, used in routes and storage; never shown to the user. */
+  /** 📌 Stable id, used in routes and storage; never shown to the user. */
   id: string
-  /** User-editable display name. */
+  /** 📌 User-editable display name. */
   name: string
-  /** Optional group set for the tag's internal pills. */
+  /** 📌 Optional group set for the tag's internal pills. */
   groups?: TagGroupSet
 }
 
 export interface SourcePrefs {
-  /** User tags, in display order. */
+  /** 📌 User tags, in display order. */
   tags: SourceTag[]
-  /** Tag id -> source ids of that tag. A source may live in several tags. */
+  /** 📌 Tag id -> source ids of that tag. A source may live in several tags. */
   tagMembership: Record<string, SourceID[]>
-  /** Sources the user removed from the boards. */
+  /** 📌 Sources the user removed from the boards. */
   hidden: SourceID[]
-  /** Drag order per board, keyed by board id (tag id or "focus"). */
+  /** 📌 Drag order per board, keyed by board id (tag id or "focus"). */
   order: Record<string, SourceID[]>
 }
 
@@ -53,7 +53,7 @@ export const EMPTY_SOURCE_PREFS: SourcePrefs = {
 }
 
 /**
- * The three boards of the previous design, kept as the default tags. Their ids
+ * 📌 The three boards of the previous design, kept as the default tags. Their ids
  * match the legacy column ids they replace, so saved drag orders carry over.
  */
 export const DEFAULT_TAGS: SourceTag[] = [
@@ -62,14 +62,14 @@ export const DEFAULT_TAGS: SourceTag[] = [
   { id: "other", name: "其他", groups: "other" },
 ]
 
-/** Legacy category -> default tag id. */
+/** 📌 Legacy category -> default tag id. */
 const CATEGORY_TO_TAG: Record<SourceCategory, string> = {
   ai: "ai",
   finance: "finance",
   other: "other",
 }
 
-/** Legacy board column -> default tag id, for the saved drag order. */
+/** 📌 Legacy board column -> default tag id, for the saved drag order. */
 const LEGACY_COLUMN_TO_TAG: Record<string, string> = {
   tech: "ai",
   finance: "finance",
@@ -88,7 +88,7 @@ function isKnownSource(id: string): id is SourceID {
   return Boolean((sources as Record<string, unknown>)[id])
 }
 
-/** Every tag starts out without any source. */
+/** 📌 Every tag starts out without any source. */
 function emptyMembership(tags: SourceTag[]): Record<string, SourceID[]> {
   const membership: Record<string, SourceID[]> = {}
   for (const tag of tags) membership[tag.id] = []
@@ -96,7 +96,7 @@ function emptyMembership(tags: SourceTag[]): Record<string, SourceID[]> {
 }
 
 /**
- * Seed the tag membership from the category each source ships with.
+ * 📌 Seed the tag membership from the category each source ships with.
  *
  * Only the legacy migration uses this: users who still carry the old
  * category shape keep exactly the sources they used to see. A fresh install
@@ -114,7 +114,7 @@ function seedMembershipFromCategory(tags: SourceTag[]): Record<string, SourceID[
 }
 
 /**
- * Migrate the legacy category prefs into the tag model: the old boards become
+ * 📌 Migrate the legacy category prefs into the tag model: the old boards become
  * the default tags, saved category assignments become tag membership and the
  * saved drag orders move to the matching tag ids.
  */
@@ -142,7 +142,7 @@ function migrateLegacyPrefs(stored: LegacyPrefs): SourcePrefs {
   return { tags, tagMembership, hidden: stored.hidden ?? [], order }
 }
 
-/** Validate and repair a stored preferences object. */
+/** 📌 Validate and repair a stored preferences object. */
 function normalizePrefs(input: unknown): SourcePrefs {
   const raw = (input ?? {}) as Partial<SourcePrefs>
 
@@ -198,12 +198,12 @@ function normalizePrefs(input: unknown): SourcePrefs {
   return { tags, tagMembership, hidden, order }
 }
 
-/** Read the stored preferences, migrating the legacy shape on first read. */
+/** 📌 Read the stored preferences, migrating the legacy shape on first read. */
 export function readSourcePrefs(): SourcePrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      // Fresh install: the default tags exist but stay empty on purpose.
+      // 📌 Fresh install: the default tags exist but stay empty on purpose.
       return {
         ...EMPTY_SOURCE_PREFS,
         tags: DEFAULT_TAGS.map(tag => ({ ...tag })),
@@ -233,13 +233,13 @@ export const sourcePrefsAtom = atom(
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     } catch {
-      // Keep memory-only state when localStorage is unavailable.
+      // ⚠️ Keep memory-only state when localStorage is unavailable.
     }
   },
 )
 
 /**
- * Sources of one tag.
+ * 📌 Sources of one tag.
  *
  * Membership is only half of the story: a source also has to be favorited to
  * show up on a board, and that second half is decided by the favorite list,
@@ -252,26 +252,26 @@ export function getTagSourceIds(tagId: string, prefs: SourcePrefs): SourceID[] {
   })
 }
 
-/** All selectable (non-redirect) sources, used by the "More" dialog. */
+/** 📌 All selectable (non-redirect) sources, used by the "More" dialog. */
 export function getCatalogSourceIds(): SourceID[] {
   return (Object.entries(sources) as [SourceID, (typeof sources)[SourceID]][])
     .filter(([, source]) => !source.redirect)
     .map(([id]) => id)
 }
 
-/** Ids of the tags a source belongs to. */
+/** 📌 Ids of the tags a source belongs to. */
 export function getSourceTagIds(sourceId: SourceID, prefs: SourcePrefs): string[] {
   return prefs.tags
     .filter(tag => (prefs.tagMembership[tag.id] ?? []).includes(sourceId))
     .map(tag => tag.id)
 }
 
-/** Whether a source is a member of a tag. */
+/** 📌 Whether a source is a member of a tag. */
 export function isSourceInTag(sourceId: SourceID, tagId: string, prefs: SourcePrefs): boolean {
   return (prefs.tagMembership[tagId] ?? []).includes(sourceId)
 }
 
-/** Apply a saved per-board drag order: saved ids first, then the new ids. */
+/** 📌 Apply a saved per-board drag order: saved ids first, then the new ids. */
 export function applySourceOrder(boardId: string, ids: SourceID[], prefs: SourcePrefs): SourceID[] {
   const saved = prefs.order[boardId]
   if (!saved?.length) return ids
@@ -290,7 +290,7 @@ export function applySourceOrder(boardId: string, ids: SourceID[], prefs: Source
   return ordered
 }
 
-/** A fresh tag id that does not collide with the existing ones. */
+/** 📌 A fresh tag id that does not collide with the existing ones. */
 export function createTagId(tags: SourceTag[]): string {
   const used = new Set(tags.map(tag => tag.id))
   let id = ""

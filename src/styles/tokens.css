@@ -1,5 +1,5 @@
 /* =========================================================================
- * NewsNow Signal Board design tokens and theme layer
+ * 📌 NewsNow Signal Board design tokens and theme layer
  * -------------------------------------------------------------------------
  * Reuses the signalboard-ui token names and dark palette (low saturation,
  * restrained, news readability first). Dark is the default; <html class="light">
@@ -13,47 +13,47 @@
 :root {
   color-scheme: dark;
 
-  /* -- Surfaces and text (dark theme, default) --------------------------- */
-  --color-page: #0b0b0d;          /* page background */
-  --color-card: #141417;          /* card surface */
-  --color-soft: #1b1b1f;          /* hover / selected track / secondary surface */
-  --color-side: #0f0f12;          /* sidebar, header base */
-  /* Low-opacity ambient depth (radial washes, alpha <= 0.06): one calm
+  /* 📌 -- Surfaces and text (dark theme, default) --------------------------- */
+  --color-page: #0b0b0d;          /* 📌 page background */
+  --color-card: #141417;          /* 📌 card surface */
+  --color-soft: #1b1b1f;          /* 📌 hover / selected track / secondary surface */
+  --color-side: #0f0f12;          /* 📌 sidebar, header base */
+  /* 📌 Low-opacity ambient depth (radial washes, alpha <= 0.06): one calm
    * background layer, never a glow or a strong gradient. */
   --surface-glow:
     radial-gradient(1100px 540px at 16% -8%, rgb(var(--color-accent-rgb) / 0.06), transparent 62%),
     radial-gradient(900px 480px at 88% -14%, rgb(var(--color-money-rgb) / 0.04), transparent 60%);
-  --color-ink: #f2f2f4;           /* primary text */
-  --color-ink-2: #c3c3ca;         /* secondary text, inactive values */
-  --color-muted: #8b8b94;         /* labels, axes, footnotes (>= 4.5:1 on every surface) */
+  --color-ink: #f2f2f4;           /* 📌 primary text */
+  --color-ink-2: #c3c3ca;         /* 📌 secondary text, inactive values */
+  --color-muted: #8b8b94;         /* 📌 labels, axes, footnotes (>= 4.5:1 on every surface) */
 
-  /* -- Lines -------------------------------------------------------------- */
+  /* 📌 -- Lines -------------------------------------------------------------- */
   --color-line: rgba(255, 255, 255, 0.08);
   --color-line-strong: rgba(255, 255, 255, 0.16);
 
-  /* -- Semantic colors (low saturation; one meaning per hue) ------------- */
-  --color-accent: #8296c4;        /* primary / traffic / selection (AI board accent) */
+  /* 📌 -- Semantic colors (low saturation; one meaning per hue) ------------- */
+  --color-accent: #8296c4;        /* 📌 primary / traffic / selection (AI board accent) */
   --color-on-accent: #0b0b0d;
-  --color-money: #56a37f;         /* money / assets (finance board accent) */
-  --color-up: #56a37f;            /* favorable change */
-  --color-down: #cf6a5e;          /* unfavorable change (on a meaningful base) */
-  --color-warn: #c9a24a;          /* below threshold, near limit */
-  --color-tip: #1b2029;           /* tooltip surface */
-  --color-live: #4f9d76;          /* "live" breathing dot */
+  --color-money: #56a37f;         /* 📌 money / assets (finance board accent) */
+  --color-up: #56a37f;            /* 📌 favorable change */
+  --color-down: #cf6a5e;          /* 📌 unfavorable change (on a meaningful base) */
+  --color-warn: #c9a24a;          /* 📌 below threshold, near limit */
+  --color-tip: #1b2029;           /* 📌 tooltip surface */
+  --color-live: #4f9d76;          /* 📌 "live" breathing dot */
 
-  /* -- Per-source monochromatic accent (hue + offsets are set inline) ---- */
-  --src-s: 38%;                   /* base saturation, dark theme */
-  --src-l: 70%;                   /* accent lightness: borders, icon tint, dots */
-  --src-ink-l: 70%;               /* accent text lightness: tags, rank badges, hovers */
-  /* Monochromatic surface layers for source cards (color-mix weights) ---- */
-  --src-surface-mix: 12%;         /* card body tint over --color-card */
-  --src-head-mix: 20%;            /* card header band tint */
-  --src-border-mix: 42%;          /* resting card border */
-  --src-border-hover-mix: 62%;    /* hover border, soft lift */
-  --src-divider-mix: 30%;         /* header bottom divider */
-  --src-line-mix: 16%;            /* list dividers */
+  /* 📌 -- Per-source monochromatic accent (hue + offsets are set inline) ---- */
+  --src-s: 38%;                   /* 📌 base saturation, dark theme */
+  --src-l: 70%;                   /* 📌 accent lightness: borders, icon tint, dots */
+  --src-ink-l: 70%;               /* 📌 accent text lightness: tags, rank badges, hovers */
+  /* 📌 Monochromatic surface layers for source cards (color-mix weights) ---- */
+  --src-surface-mix: 12%;         /* 📌 card body tint over --color-card */
+  --src-head-mix: 20%;            /* 📌 card header band tint */
+  --src-border-mix: 42%;          /* 📌 resting card border */
+  --src-border-hover-mix: 62%;    /* 📌 hover border, soft lift */
+  --src-divider-mix: 30%;         /* 📌 header bottom divider */
+  --src-line-mix: 16%;            /* 📌 list dividers */
 
-  /* -- RGB companion channels -------------------------------------------- */
+  /* 📌 -- RGB companion channels -------------------------------------------- */
   --color-page-rgb: 11 11 13;
   --color-card-rgb: 20 20 23;
   --color-soft-rgb: 27 27 31;
@@ -72,26 +72,26 @@
   --color-tip-rgb: 27 32 41;
   --color-live-rgb: 79 157 118;
 
-  /* -- Radii ------------------------------------------------------------- */
-  --radius-card: 16px;            /* cards */
-  --radius-inner: 12px;           /* nested cards, selected fills */
-  --radius-control: 10px;         /* buttons, icon controls, inputs */
-  --radius-pill: 999px;           /* filter pills */
-  --radius-track: 3px;            /* share bar track */
+  /* 📌 -- Radii ------------------------------------------------------------- */
+  --radius-card: 16px;            /* 📌 cards */
+  --radius-inner: 12px;           /* 📌 nested cards, selected fills */
+  --radius-control: 10px;         /* 📌 buttons, icon controls, inputs */
+  --radius-pill: 999px;           /* 📌 filter pills */
+  --radius-track: 3px;            /* 📌 share bar track */
 
-  /* -- Shadows (restrained layering only, no glow) ----------------------- */
+  /* 📌 -- Shadows (restrained layering only, no glow) ----------------------- */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 4px 12px -8px rgba(0, 0, 0, 0.26);
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 20px -12px rgba(0, 0, 0, 0.38), 0 18px 36px -22px rgba(0, 0, 0, 0.34);
   --shadow-pop: 0 8px 20px -8px rgba(0, 0, 0, 0.38), 0 24px 48px -24px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
-  /* -- Motion durations -------------------------------------------------- */
-  --duration-instant: 100ms;      /* tooltip fade-in */
-  --duration-fast: 140ms;         /* color / border transitions */
-  --duration-hover: 180ms;        /* card lift, filter switch */
-  --duration-enter: 420ms;        /* staggered list entrance */
-  --duration-morph: 320ms;        /* panel / drawer open and close */
+  /* 📌 -- Motion durations -------------------------------------------------- */
+  --duration-instant: 100ms;      /* 📌 tooltip fade-in */
+  --duration-fast: 140ms;         /* 📌 color / border transitions */
+  --duration-hover: 180ms;        /* 📌 card lift, filter switch */
+  --duration-enter: 420ms;        /* 📌 staggered list entrance */
+  --duration-morph: 320ms;        /* 📌 panel / drawer open and close */
 
-  /* -- Easing curves ------------------------------------------------------
+  /* 📌 -- Easing curves ------------------------------------------------------
    * Critically damped spring sampled from x(t) = 1 - (1 + ωt)·e^(-ωt):
    * quick start, steady settle, no overshoot (no bounce). ω=10 for entrance,
    * ω=14 for hover.
@@ -108,26 +108,26 @@
     0.9561 35%, 0.9756 40%, 0.9866 45%, 0.9927 50%, 0.9961 55%, 0.9979 60%, 0.9989 65%,
     0.9994 70%, 0.9997 75%, 0.9998 80%, 0.9999 85%, 1 90%, 1 95%, 1 100%
   );
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* panels / drawers */
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);  /* morphs */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* 📌 panels / drawers */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);  /* 📌 morphs */
 
-  --stagger-step: 45ms;           /* per-step delay for staggered list entrance */
-  --stagger-max: 8;               /* steps past the 8th item add no more delay */
+  --stagger-step: 45ms;           /* 📌 per-step delay for staggered list entrance */
+  --stagger-max: 8;               /* 📌 steps past the 8th item add no more delay */
 
-  /* -- Typography scale -------------------------------------------------- */
+  /* 📌 -- Typography scale -------------------------------------------------- */
   --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
 
-  --text-micro: 11px;   /* axis labels, least important notes */
-  --text-label: 12px;   /* labels, sources, timestamps */
-  --text-dense: 13px;   /* dense tables and sub rows */
-  --text-base: 14px;    /* body baseline */
-  --text-panel: 15px;   /* panel titles */
-  --text-title: 16px;   /* section titles */
-  --text-display: 26px; /* board titles */
+  --text-micro: 11px;   /* 📌 axis labels, least important notes */
+  --text-label: 12px;   /* 📌 labels, sources, timestamps */
+  --text-dense: 13px;   /* 📌 dense tables and sub rows */
+  --text-base: 14px;    /* 📌 body baseline */
+  --text-panel: 15px;   /* 📌 panel titles */
+  --text-title: 16px;   /* 📌 section titles */
+  --text-display: 26px; /* 📌 board titles */
 
-  /* -- Spacing scale ----------------------------------------------------- */
+  /* 📌 -- Spacing scale ----------------------------------------------------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -140,7 +140,7 @@
 }
 
 /* =========================================================================
- * Light theme (low-saturation warm paper, not an inversion of dark; still
+ * 📌 Light theme (low-saturation warm paper, not an inversion of dark; still
  * uses only the accent / money / warn semantic hues).
  * Activated by <html class="light"> (html carries class="dark" by default).
  * ========================================================================= */
@@ -171,7 +171,7 @@
   --color-tip: #eef0f4;
   --color-live: #3b8263;
 
-  /* Per-source monochromatic accent: darker than the dark theme so the tinted
+  /* 📌 Per-source monochromatic accent: darker than the dark theme so the tinted
    * borders stay quiet and tag text keeps >= 4.5:1 contrast on the card. */
   --src-s: 40%;
   --src-l: 36%;

@@ -1,7 +1,7 @@
 import { cn } from "~/lib/utils"
 
 /**
- * Top-edge progress hairline shown while the board is fetching.
+ * 🎨 Top-edge progress hairline shown while the board is fetching.
  * Local, non-blocking feedback: it fades in at the viewport top edge and never
  * shifts layout or interrupts reading.
  */

@@ -3,7 +3,7 @@ interface Res {
     data: {
       id: string
       title: string
-      // 北京时间
+      // 📌 Beijing time
       url: string
       publishTime: string
     }

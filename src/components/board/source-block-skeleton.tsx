@@ -2,7 +2,7 @@ import { SOURCE_GRID_CLASS } from "~/components/signalboard/stagger-grid"
 import { Skeleton } from "~/components/ui/skeleton"
 
 /**
- * One source block placeholder mirroring the real card geometry:
+ * 📌 One source block placeholder mirroring the real card geometry:
  * 3px accent bar, header with icon and two action controls, timeline body.
  */
 export function SourceBlockSkeleton() {
@@ -45,7 +45,7 @@ export function SourceBlockSkeleton() {
   )
 }
 
-/** Grid of source block placeholders. */
+/** 📌 Grid of source block placeholders. */
 export function SourceGridSkeleton({ count = 10 }: { count?: number }) {
   return (
     <div className={SOURCE_GRID_CLASS}>

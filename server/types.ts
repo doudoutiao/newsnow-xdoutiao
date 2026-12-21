@@ -52,14 +52,14 @@ export interface UserInfo {
 }
 
 export interface RSSHubOption {
-  // default: true
+  // 🔧 default: true
   sorted?: boolean
-  // default: 20
+  // 🔧 default: 20
   limit?: number
 }
 
 export interface SourceOption {
-  // default: false
+  // 🔧 default: false
   hiddenDate?: boolean
 }
 

@@ -32,10 +32,10 @@ function sleep(ms: number) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-// bbs.pcbeta.com 有自适应反爬验证，可能出现两种挑战页：
-// 1. 环境检测：POST /__access_review (action=environment)
-// 2. 滑块验证：POST /__access_review (action=slide)，挑战参数在页面 data-* 属性里
-// 验证通过后（按 IP 或 cookie 放行）重新请求即可拿到 RSS
+// ⚠️ bbs.pcbeta.com runs an adaptive anti-bot check and may serve two kinds of challenge pages:
+// ⚠️ 1. Environment check: POST /__access_review (action=environment)
+// ⚠️ 2. Slider check: POST /__access_review (action=slide), the challenge parameters sit in the data-* attributes of the page
+// ⚠️ Once the check passes (by IP or by cookie), the next request returns the RSS
 async function fetchRSS(url: string) {
   const jar = new CookieJar()
   const get = async () => {
@@ -88,7 +88,7 @@ async function fetchRSS(url: string) {
     } else {
       break
     }
-    // 浏览器验证后也会有几百毫秒延迟再跳转
+    // 📌 The browser check also adds a few hundred milliseconds of delay before the redirect
     await sleep(600)
     text = (await get())._data ?? ""
   }

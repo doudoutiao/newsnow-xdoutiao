@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 /**
- * Per-source monochromatic accent (Adobe Color "Monochromatic" harmony)
+ * 🎨 Per-source monochromatic accent (Adobe Color "Monochromatic" harmony)
  * ---------------------------------------------------------------------------
  * A hue plus small saturation/lightness offsets are derived from the source id
  * with FNV-1a, so one source keeps the same accent across boards, refreshes and
@@ -21,15 +21,15 @@ function hashString(input: string): number {
 }
 
 export interface SourceAccent {
-  /** Hue in degrees, 0.1 degree resolution across the full circle */
+  /** 🎨 Hue in degrees, 0.1 degree resolution across the full circle */
   hue: number
-  /** Saturation offset in percentage points, -5..+5 */
+  /** 🎨 Saturation offset in percentage points, -5..+5 */
   saturationOffset: number
-  /** Lightness offset in percentage points, -3..+3 */
+  /** 🎨 Lightness offset in percentage points, -3..+3 */
   lightnessOffset: number
 }
 
-/** Stable accent values for a source id (same id always yields the same accent). */
+/** 🎨 Stable accent values for a source id (same id always yields the same accent). */
 export function sourceAccent(id: string): SourceAccent {
   const hash = hashString(id)
   return {
@@ -39,7 +39,7 @@ export function sourceAccent(id: string): SourceAccent {
   }
 }
 
-/** Inline CSS variables consumed by the Tailwind `src` color (hsl var chain). */
+/** 🎨 Inline CSS variables consumed by the Tailwind `src` color (hsl var chain). */
 export function sourceAccentStyle(id: string): CSSProperties {
   const accent = sourceAccent(id)
   return {

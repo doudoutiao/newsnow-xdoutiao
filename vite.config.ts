@@ -21,8 +21,8 @@ export default defineConfig({
   },
   plugins: [
     TanStackRouterVite({
-      // error with auto import and vite-plugin-pwa
-      // autoCodeSplitting: true,
+      // ⚠️ error with auto import and vite-plugin-pwa
+      // 🚧 autoCodeSplitting: true,
     }),
     unimport.vite({
       dirs: ["src/hooks", "src/utils", "src/atoms", "shared/{consts,metadata,sources,type.util,utils,verify}.ts"],

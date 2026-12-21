@@ -8,7 +8,7 @@ import { projectDir } from "../shared/dir"
 
 const ID_PREFIX = "glob:"
 const root = path.join(projectDir, "server")
-type GlobMap = Record<string /* name:pattern */, string[]>
+type GlobMap = Record<string /* 📌 name:pattern */, string[]>
 
 export function RollopGlob(): Plugin {
   const map: GlobMap = {}

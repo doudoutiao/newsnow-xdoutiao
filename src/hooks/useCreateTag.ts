@@ -4,19 +4,19 @@ import { focusTagIdAtom, sourceManagerOpenAtom } from "~/atoms"
 import { MAX_TAGS, createTagId, sourcePrefsAtom } from "~/atoms/sourcePrefs"
 
 export interface CreateTagOptions {
-  /** Open the "More" dialog right after the tag was created. */
+  /** 📌 Open the "More" dialog right after the tag was created. */
   openManager?: boolean
 }
 
 export interface CreateTag {
-  /** Create a tag and return its id, or null when the tag limit is reached. */
+  /** 📌 Create a tag and return its id, or null when the tag limit is reached. */
   createTag: (name?: string) => string | null
-  /** Whether the tag limit is reached. */
+  /** 📌 Whether the tag limit is reached. */
   atLimit: boolean
 }
 
 /**
- * Create a tag.
+ * 📌 Create a tag.
  *
  * The new tag starts empty and gets a placeholder name; the "More" dialog
  * focuses its name field so it can be renamed right away. Creating a tag

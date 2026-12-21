@@ -5,7 +5,7 @@ export function useUpdateQuery() {
   const queryClient = useQueryClient()
 
   /**
-   * update query
+   * 📌 update query
    */
   return useCallback(async (...sources: SourceID[]) => {
     await queryClient.refetchQueries({
@@ -20,7 +20,7 @@ export function useUpdateQuery() {
 export function useEntireQuery(items: SourceID[]) {
   const update = useUpdateQuery()
   useQuery({
-    // sort in place
+    // 📌 sort in place
     queryKey: ["entire", [...items].sort()],
     queryFn: async ({ queryKey }) => {
       const sources = queryKey[1]
@@ -40,7 +40,7 @@ export function useEntireQuery(items: SourceID[]) {
             cacheSources.set(id, v)
           }
         })
-        // update now
+        // 📌 update now
         update(...s)
 
         return res

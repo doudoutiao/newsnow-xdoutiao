@@ -72,7 +72,7 @@ export default defineSource(async () => {
     }
   }).filter(item => item.id && item.title && item.url)
 
-  // 被 WAF 拦截时会返回挑战页，解析结果为空，需要抛错走缓存而不是返回空列表
+  // ⚠️ A WAF block returns a challenge page and the parsed result stays empty, so throw and use the cache instead of returning an empty list
   if (!news.length) throw new Error("Cannot fetch freebuf feed")
   return news
 })

@@ -24,7 +24,7 @@ export function defineRSSSource(url: string, option?: SourceOption): SourceGette
 
 export function defineRSSHubSource(route: string, RSSHubOptions?: RSSHubOption, sourceOption?: SourceOption): SourceGetter {
   return async () => {
-    // "https://rsshub.pseudoyu.com"
+    // 📌 "https://rsshub.pseudoyu.com"
     const RSSHubBase = "https://rsshub.rssforever.com"
     const url = new URL(route, RSSHubBase)
     url.searchParams.set("format", "json")

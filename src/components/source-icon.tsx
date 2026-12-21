@@ -5,7 +5,7 @@ import { sourceAccentStyle } from "~/lib/source-accent"
 import { cn } from "~/lib/utils"
 
 /**
- * Source icon
+ * 📌 Source icon
  * ---------------------------------------------------------------------------
  * Mirrors the upstream NewsNow card header: a 32px circle that shows the
  * source icon as it is, with no frame around it and no letter sitting behind
@@ -24,7 +24,7 @@ import { cn } from "~/lib/utils"
 export type SourceIconVariant = "plain" | "tinted"
 
 /**
- * Icon treatment in use.
+ * 🎨 Icon treatment in use.
  * - "plain"  - upstream look: a bare circle, the icon keeps its own colors.
  * - "tinted" - the same circle with a faint per-source accent wash behind it.
  *
@@ -45,7 +45,7 @@ export function SourceIcon({
   const [failed, setFailed] = useState(false)
 
   /**
-   * Try the icon of the full source id first, then fall back to the icon of
+   * 📌 Try the icon of the full source id first, then fall back to the icon of
    * the base id (sub sources such as `36kr-quick` reuse `36kr.png`).
    */
   function handleError(event: SyntheticEvent<HTMLImageElement>) {

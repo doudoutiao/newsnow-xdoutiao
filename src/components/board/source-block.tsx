@@ -39,7 +39,7 @@ function statusText(state: SourceState): string {
 }
 
 /**
- * Source block: one source per card in the board grid.
+ * 📌 Source block: one source per card in the board grid.
  * Header carries source identity, update state, a per-source refresh action,
  * the upstream favorite toggle and the drag handle; the body lists this
  * source's own items (hottest = ranked,
@@ -139,7 +139,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
           >
             <RefreshCw className={cn("size-3.5 stroke-[1.5]", state.isFetching && "animate-spin")} aria-hidden />
           </button>
-          {/* Upstream NewsNow favorite toggle: same slot, same fill/outline pair. */}
+          {/* 📌 Upstream NewsNow favorite toggle: same slot, same fill/outline pair. */}
           <button
             type="button"
             onClick={toggleFocus}

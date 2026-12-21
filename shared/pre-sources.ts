@@ -7,7 +7,7 @@ const Time = {
   Test: 1,
   Realtime: 2 * 60 * 1000,
   Fast: 5 * 60 * 1000,
-  Default: Interval, // 10min
+  Default: Interval, // 📌 10min
   Common: 30 * 60 * 1000,
   Slow: 60 * 60 * 1000,
 }
@@ -325,7 +325,7 @@ export const originSources = {
     type: "hottest",
     column: "china",
     color: "orange",
-    // cloudflare pages cannot access
+    // ⚠️ cloudflare pages cannot access
     disable: "cf",
     home: "https://www.kuaishou.com",
   },
@@ -502,8 +502,8 @@ export const originSources = {
     },
   },
 
-  // ===== 「信号台」新增信号源：AI 看板（column: tech）与金融看板（column: finance）=====
-  // 抓取器集中在 server/sources/signal.ts，id 与本文件键一一对应。
+  // 📌 ===== Signal sources added for this fork: AI board (column: tech) and finance board (column: finance) =====
+  // 📌 The fetchers live in server/sources/signal.ts, the ids match the keys of this file one by one.
   "signal-arxiv-ai": {
     name: "arXiv cs.AI",
     color: "indigo",
@@ -561,7 +561,7 @@ export const originSources = {
     home: "https://www.investing.com/",
   },
 
-  // ===== AI 看板补齐：模型厂商官方动态 =====
+  // 📌 ===== AI board completed: the official news of the model vendors =====
   "signal-qwen": {
     name: "通义千问 Qwen",
     color: "purple",
@@ -600,7 +600,7 @@ export const originSources = {
 } as const satisfies Record<string, OriginSource>
 
 /**
- * Default tag membership seed.
+ * 📌 Default tag membership seed.
  *
  * A source declares its default tag either explicitly (`category`) or, for
  * the legacy "china / world / sports" columns, by falling back to "other".

@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 
 /**
- * Filter and category tabs
+ * 🎨 Filter and category tabs
  * ---------------------------------------------------------------------------
  * Form: segmented pills (not a dropdown, not a horizontal scrollbar).
  * Active state is a soft inset fill with a faint border; counts sit after the label in tabular digits.

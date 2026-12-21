@@ -3,7 +3,7 @@ import { readSourcePrefs } from "~/atoms/sourcePrefs"
 import { BoardPage } from "~/components/board/board-page"
 
 /**
- * Board route.
+ * 📌 Board route.
  *
  * The segment is the favorite board ("focus") or the id of a user tag. Tag
  * ids are read from the local preferences, so a tag page keeps working after

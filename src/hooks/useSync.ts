@@ -27,7 +27,7 @@ async function downloadMetadata(): Promise<PrimitiveMetadata | undefined> {
       Authorization: `Bearer ${jwt}`,
     },
   }) as PrimitiveMetadata
-  // 不用同步 action 字段
+  // 📌 The action field is not synced
   if (data) {
     return {
       action: "sync",

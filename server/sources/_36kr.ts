@@ -47,31 +47,31 @@ const renqi = defineSource(async () => {
   const $ = load(response)
   const articles: NewsItem[] = []
 
-  // 单条新闻选择器
+  // 📌 Selector of a single news item
   const $items = $(".article-item-info")
 
   $items.each((_, el) => {
     const $el = $(el)
 
-    // 标题和链接
+    // 📌 Title and link
     const $a = $el.find("a.article-item-title.weight-bold")
     const href = $a.attr("href") || ""
     const title = $a.text().trim()
 
     const description = $el.find("a.article-item-description.ellipsis-2").text().trim()
 
-    // 作者
+    // 📌 Author
     const author = $el.find(".kr-flow-bar-author").text().trim()
 
-    // 热度
+    // 📌 Heat (popularity)
     const hot = $el.find(".kr-flow-bar-hot span").text().trim()
 
     if (href && title) {
       articles.push({
         url: href.startsWith("http") ? href : `${baseURL}${href}`,
         title,
-        id: href.slice(3), // 简化处理
-        // url.slice(url.lastIndexOf("/") + 1)
+        id: href.slice(3), // 📌 Simplified handling
+        // 📌 url.slice(url.lastIndexOf("/") + 1)
         extra: {
           info: `${author}  |  ${hot}`,
           hover: description,

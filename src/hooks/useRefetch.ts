@@ -6,7 +6,7 @@ export function useRefetch() {
   const toaster = useToast()
   const updateQuery = useUpdateQuery()
   /**
-   * force refresh
+   * 📌 force refresh
    */
   const refresh = useCallback((...sources: SourceID[]) => {
     if (enableLogin && !loggedIn) {

@@ -46,7 +46,7 @@ export class Cache {
     const rows = (res.results ?? res) as CacheRow[]
 
     /**
-     * https://developers.cloudflare.com/d1/build-with-d1/d1-client-api/#return-object
+     * 📌 https://developers.cloudflare.com/d1/build-with-d1/d1-client-api/#return-object
      * cloudflare d1 .all() will return
      * {
      *   success: boolean
@@ -74,7 +74,7 @@ export class Cache {
 export async function getCacheTable() {
   try {
     const db = useDatabase()
-    // logger.info("db: ", db.getInstance())
+    // 🔍 logger.info("db: ", db.getInstance())
     if (process.env.ENABLE_CACHE === "false") return
     const cacheTable = new Cache(db)
     if (process.env.INIT_TABLE !== "false") await cacheTable.init()

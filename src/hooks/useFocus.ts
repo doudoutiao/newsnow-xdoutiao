@@ -4,7 +4,7 @@ import type { SourceID } from "@shared/types"
 import { focusSourcesAtom } from "~/atoms"
 
 /**
- * Favorite ("关注") helpers, ported from upstream NewsNow.
+ * 📌 Favorite helpers, ported from upstream NewsNow.
  * ---------------------------------------------------------------------------
  * The favorite list lives in the shared primitive metadata atom, which is
  * persisted under the localStorage "metadata" key - exactly like upstream, so
@@ -17,7 +17,7 @@ export function useFocus() {
     setFocusSources(current => (current.includes(id) ? current.filter(i => i !== id) : [...current, id]))
   }, [setFocusSources])
   /**
-   * Add a source to the favorites. Unlike the toggle this never removes a
+   * 📌 Add a source to the favorites. Unlike the toggle this never removes a
    * source, so it can be called whenever a source joins a tag.
    */
   const focus = useCallback((id: SourceID) => {

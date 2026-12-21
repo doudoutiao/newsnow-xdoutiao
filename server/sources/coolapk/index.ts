@@ -4,17 +4,17 @@ import { genHeaders } from "./utils"
 interface Res {
   data: {
     id: string
-    // 多行
+    // 📌 May span multiple lines
     message: string
-    // 起的标题
+    // 📌 The headline
     editor_title: string
     url: string
     entityType: string
     pubDate: string
-    // dayjs(dateline, 'X')
+    // 📌 dayjs(dateline, 'X')
     dateline: number
     targetRow: {
-      // 374.4万热度
+      // 📌 Heat value, e.g. 3.744M heat
       subTitle: string
     }
   }[]
@@ -33,7 +33,7 @@ export default defineSource({
       url: `https://www.coolapk.com${i.url}`,
       extra: {
         info: i.targetRow?.subTitle,
-        // date: new Date(i.dateline * 1000).getTime(),
+        // 📌 date: new Date(i.dateline * 1000).getTime(),
       },
     }))
   },

@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 
 /**
- * Board header
+ * 🎨 Board header
  * ---------------------------------------------------------------------------
  * Title block on the left (eyebrow / title / question), one pill group on the right
  * (updated time, status, refresh, filters).

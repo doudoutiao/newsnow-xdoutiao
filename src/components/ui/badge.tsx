@@ -4,7 +4,7 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
 /**
- * Generic badge (shadcn convention: shared primitives under components/ui, variants via cva).
+ * 📌 Generic badge (shadcn convention: shared primitives under components/ui, variants via cva).
  * Semantic colors follow tokens.css --color-*; no new hues are introduced.
  */
 const badgeVariants = cva(

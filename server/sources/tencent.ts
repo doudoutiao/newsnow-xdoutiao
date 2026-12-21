@@ -39,7 +39,7 @@ interface WapRes {
 }
 
 /**
- * 综合早报
+ * 📌 Comprehensive morning briefing
  */
 const comprehensiveNews = defineSource(async () => {
   const url = "https://i.news.qq.com/web_backend/v2/getTagInfo?tagId=aEWqxLtdgmQ%3D"

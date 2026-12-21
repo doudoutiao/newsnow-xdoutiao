@@ -4,13 +4,13 @@ import { AlertTriangle, Inbox, RefreshCw } from "lucide-react"
 import { cn } from "~/lib/utils"
 import { Button } from "~/components/ui/button"
 
-/** Empty state: one title line, one sentence and one action */
+/** 🎨 Empty state: one title line, one sentence and one action */
 export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string
   description?: string
   actionLabel?: string
   onAction?: () => void
-  /** Optional second, less prominent action. */
+  /** 🎨 Optional second, less prominent action. */
   secondaryActionLabel?: string
   onSecondaryAction?: () => void
 }
@@ -62,7 +62,7 @@ export function EmptyState({
   )
 }
 
-/** Error state: one page-level message plus retry; never repeated inside every card */
+/** 🎨 Error state: one page-level message plus retry; never repeated inside every card */
 export interface ErrorStateProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string
   description?: string
@@ -109,7 +109,7 @@ export function ErrorState({
   )
 }
 
-/** Stale container: old data stays visible but dimmed and non-interactive */
+/** 🎨 Stale container: old data stays visible but dimmed and non-interactive */
 export function StaleOverlay({
   stale,
   children,

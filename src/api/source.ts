@@ -5,7 +5,7 @@ import { myFetch, safeParseString } from "~/utils"
 import { cacheSources, refetchSources } from "~/utils/data"
 
 /**
- * Single-source fetch: keeps NewsNow's existing routes and cache semantics
+ * ⚡ Single-source fetch: keeps NewsNow's existing routes and cache semantics
  * ---------------------------------------------------------------------------
  * - Normal requests use GET /api/s?id=<id> (server cache decides whether to refetch);
  * - Force refresh uses GET /api/s?id=<id>&latest and attaches JWT when signed in;
@@ -22,7 +22,7 @@ export async function fetchSource(id: SourceID, signal?: AbortSignal): Promise<S
     if (jwt) headers.Authorization = `Bearer ${jwt}`
     refetchSources.delete(id)
   } else if (cacheSources.has(id)) {
-    // Wait a tick to avoid a skeleton flash.
+    // 📌 Wait a tick to avoid a skeleton flash.
     await delay(200)
     return cacheSources.get(id)!
   }

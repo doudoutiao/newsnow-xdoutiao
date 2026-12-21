@@ -17,6 +17,6 @@ export default defineEventHandler(async (event) => {
       })) as SourceResponse[]
     }
   } catch {
-    //
+    // 📌 Failures are ignored on purpose: the bulk cache lookup is only an optimization.
   }
 })

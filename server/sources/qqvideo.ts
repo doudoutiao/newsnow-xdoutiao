@@ -80,7 +80,7 @@ interface CardParams {
 }
 
 /**
- * 腾讯视频-电视剧-热搜榜
+ * 📌 Tencent Video - TV series - trending search list
  */
 const hotSearch = defineSource(async () => {
   const url

@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 
 /**
- * Generic skeleton (shadcn convention).
+ * 📌 Generic skeleton (shadcn convention).
  * Skeleton sizes match final content; loading never flashes a zero or shows a full-page spinner.
  */
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

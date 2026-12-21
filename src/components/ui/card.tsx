@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 
 /**
- * Generic card (shadcn convention).
+ * 📌 Generic card (shadcn convention).
  * Board panels share 16px radius, 1px hairline border, a subtle shadow and 24px padding.
  */
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

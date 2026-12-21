@@ -4,7 +4,7 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { cn } from "~/lib/utils"
 
 /**
- * Generic button (shadcn convention + cva variants).
+ * 📌 Generic button (shadcn convention + cva variants).
  * Restraint: default buttons are "outline + soft fill" with no gradients, glow or bounce;
  * hover only changes border and text colors.
  */

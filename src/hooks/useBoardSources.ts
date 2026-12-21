@@ -31,7 +31,7 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Board data loading, grouped per source
+ * 📌 Board data loading, grouped per source
  * ---------------------------------------------------------------------------
  * Keeps NewsNow's two API paths:
  *   1. POST /api/s/entire: one cache-table snapshot written into cacheSources;

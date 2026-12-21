@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
 /**
- * Light / dark theme
+ * 🔧 Light / dark theme
  * ---------------------------------------------------------------------------
  * Dark is the default; the choice persists in localStorage["newsnow-theme"].
  * A synchronous inline script in index.html reads the same key before first
@@ -51,7 +51,7 @@ export function useTheme() {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
-      // Ignore storage failures in private mode and similar environments.
+      // ⚠️ Ignore storage failures in private mode and similar environments.
     }
     applyTheme(next)
     setThemeState(next)

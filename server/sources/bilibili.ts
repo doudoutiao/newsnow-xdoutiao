@@ -34,7 +34,7 @@ interface WapRes {
   total_count: number
 }
 
-// Interface for Bilibili Hot Video response
+// 📌 Interface for Bilibili Hot Video response
 interface HotVideoRes {
   code: number
   message: string

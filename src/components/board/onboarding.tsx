@@ -4,7 +4,7 @@ import { EmptyState } from "~/components/signalboard/empty-state"
 import { useCreateTag } from "~/hooks/useCreateTag"
 
 /**
- * Site-wide onboarding guide.
+ * 📌 Site-wide onboarding guide.
  *
  * Shown when the user has no tags at all: there is nothing to show yet, so
  * the page explains how the app is organized and offers the two ways to get

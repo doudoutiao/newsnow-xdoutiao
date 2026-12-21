@@ -4,19 +4,20 @@ import { type SourcePrefs, type SourceTag, type TagGroupSet, applySourceOrder } 
 import { BRAND_ZH } from "~/config/brand"
 
 /**
- * Board configuration for the tag boards
+ * 📌 Board configuration for the tag boards
  * ---------------------------------------------------------------------------
  * The top navigation holds the user's tags only. Every board renders the same
  * layout: a header, optional group pills and the grid of source blocks.
  *
  * A tag may carry a group set, which is what makes the internal pills
- * (模型厂商 / 论文研究 / ...) follow the tag: the three default tags keep the
- * groups of the boards they replace, while a user-created tag starts flat.
- * Only the groups that actually hold sources of the tag are listed.
+ * (model vendors / research papers / ...) follow the tag: the three default
+ * tags keep the groups of the boards they replace, while a user-created tag
+ * starts flat. Only the groups that actually hold sources of the tag are
+ * listed.
  */
 
 export interface BoardMeta {
-  /** Board id: "focus" or a tag id. */
+  /** 📌 Board id: "focus" or a tag id. */
   id: string
   navLabel: string
   eyebrow: string
@@ -35,13 +36,13 @@ export interface SourceGroup {
 interface GroupDef {
   id: string
   label: string
-  /** Static source ids (the AI and finance group sets). */
+  /** 📌 Static source ids (the AI and finance group sets). */
   sourceIds?: SourceID[]
-  /** Legacy columns to pick up (the "other" group set). */
+  /** 📌 Legacy columns to pick up (the "other" group set). */
   columns?: readonly string[]
 }
 
-/** Model vendors, research, developer communities and tech media. */
+/** 📌 Model vendors, research, developer communities and tech media. */
 const AI_GROUPS: GroupDef[] = [
   {
     id: "models",
@@ -78,7 +79,7 @@ const AI_GROUPS: GroupDef[] = [
   },
 ]
 
-/** Flash news, deep dives, quotes and overseas media. */
+/** 📌 Flash news, deep dives, quotes and overseas media. */
 const FINANCE_GROUPS: GroupDef[] = [
   {
     id: "flash",
@@ -105,7 +106,7 @@ const FINANCE_GROUPS: GroupDef[] = [
   },
 ]
 
-/** Domestic, international and sports coverage. */
+/** 📌 Domestic, international and sports coverage. */
 const OTHER_GROUPS: GroupDef[] = [
   { id: "domestic", label: "国内", columns: ["china"] },
   { id: "international", label: "国际", columns: ["world"] },
@@ -118,7 +119,7 @@ const GROUP_SETS: Record<TagGroupSet, GroupDef[]> = {
   other: OTHER_GROUPS,
 }
 
-/** The upstream "关注" board, holding the favorited sources. */
+/** 📌 The upstream favorite board, holding the favorited sources. */
 export const FOCUS_BOARD: BoardMeta = {
   id: "focus",
   navLabel: "收藏",
@@ -129,7 +130,7 @@ export const FOCUS_BOARD: BoardMeta = {
   itemSourceVariant: "accent",
 }
 
-/** Board meta for a user tag. */
+/** 📌 Board meta for a user tag. */
 export function getTagBoardMeta(tag: SourceTag): BoardMeta {
   return {
     id: tag.id,
@@ -147,7 +148,7 @@ export type BoardScope =
   | { kind: "tag", tag: SourceTag }
 
 /**
- * Resolve a route segment into the board it should render. Only the favorite
+ * 📌 Resolve a route segment into the board it should render. Only the favorite
  * board and the user's tags are boards; a source that belongs to no tag is
  * not shown on any board, only in the "More" dialog.
  */
@@ -158,7 +159,7 @@ export function resolveBoardScope(column: string, prefs: SourcePrefs): BoardScop
   return null
 }
 
-/** The drag-order key of a board. */
+/** 📌 The drag-order key of a board. */
 export function boardScopeId(scope: BoardScope): string {
   switch (scope.kind) {
     case "focus":
@@ -181,10 +182,10 @@ function resolveGroupSources(def: GroupDef, sourceIds: SourceID[]): SourceID[] {
 }
 
 /**
- * Group pills of a board. The groups follow the tag: a tag with a group set
+ * 📌 Group pills of a board. The groups follow the tag: a tag with a group set
  * keeps its groups, a tag without one lists its sources flat. Only the groups
  * that hold sources of this tag are listed; sources that belong to no group
- * land in a trailing "更多来源" group.
+ * land in a trailing "more sources" group.
  */
 export function getBoardGroups(scope: BoardScope, sourceIds: SourceID[]): SourceGroup[] {
   const defs = scope.kind === "tag" && scope.tag.groups ? GROUP_SETS[scope.tag.groups] : []
@@ -206,7 +207,7 @@ export function getBoardGroups(scope: BoardScope, sourceIds: SourceID[]): Source
   return groups
 }
 
-/** Apply the saved drag order to a board's source list. */
+/** 📌 Apply the saved drag order to a board's source list. */
 export function orderBoardSources(boardId: string, ids: SourceID[], prefs: SourcePrefs): SourceID[] {
   return applySourceOrder(boardId, ids, prefs)
 }

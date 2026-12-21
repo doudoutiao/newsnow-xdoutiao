@@ -14,14 +14,14 @@ dayjs.extend(isSameOrBefore)
 dayjs.extend(weekday)
 
 /**
- * 传入任意时区的时间（不携带时区），转换为 UTC 时间
+ * 📌 Convert a time of any time zone (without a zone offset) to UTC
  */
 export function tranformToUTC(date: string, format?: string, timezone: string = "Asia/Shanghai"): number {
   if (!format) return dayjs.tz(date, timezone).valueOf()
   return dayjs.tz(date, format, timezone).valueOf()
 }
 
-// cloudflare 里 dayjs() 结果为 0，不能放在 top
+// ⚠️ dayjs() returns 0 inside Cloudflare, so it must not be called at the top level
 function words() {
   return [
     {
@@ -109,21 +109,21 @@ const patterns = [
 const patternSize = Object.keys(patterns).length
 
 /**
- * 预处理日期字符串
- * @param {string} date 原始日期字符串
+ * 📌 Preprocess the date string
+ * @param {string} date the raw date string
  */
 function toDate(date: string) {
   return date
     .toLowerCase()
-    .replace(/(^an?\s)|(\san?\s)/g, "1") // 替换 `a` 和 `an` 为 `1`
-    .replace(/几|幾/g, "3") // 如 `几秒钟前` 视作 `3秒钟前`
+    .replace(/(^an?\s)|(\san?\s)/g, "1") // 📌 Replace `a` and `an` with `1`
+    .replace(/几|幾/g, "3") // 📌 e.g. `a few seconds ago` is read as `3 seconds ago`
     .replace(/[\s,]/g, "")
-} // 移除所有空格
+} // 📌 Remove all whitespace
 
 /**
- * 将 `['\d+时', ..., '\d+秒']` 转换为 `{ hours: \d+, ..., seconds: \d+ }`
- * 用于描述时间长度
- * @param {Array.<string>} matches 所有匹配结果
+ * 📌 Convert `['\d+时', ..., '\d+秒']` into `{ hours: \d+, ..., seconds: \d+ }`
+ * Used to describe a duration
+ * @param {Array.<string>} matches all matches
  */
 function toDurations(matches: string[]) {
   const durations: Record<string, string> = {}
@@ -145,33 +145,33 @@ export const parseDate = (date: string | number, ...options: any) => dayjs(date,
 
 export function parseRelativeDate(date: string, timezone: string = "UTC") {
   if (date === "刚刚") return new Date()
-  // 预处理日期字符串 date
+  // 📌 Preprocess the date string
 
   const theDate = toDate(date)
 
-  // 将 `\d+年\d+月...\d+秒前` 分割成 `['\d+年', ..., '\d+秒前']`
+  // 📌 Split the date string into its time units, e.g. ['\d+年', ..., '\d+秒前']
 
   const matches = theDate.match(/\D*\d+(?![:\-/]|(a|p)m)\D+/g)
   const offset = dayjs.duration({ hours: (dayjs().tz(timezone).utcOffset() - dayjs().utcOffset()) / 60 })
 
   if (matches) {
-    // 获得最后的时间单元，如 `\d+秒前`
+    // 📌 Get the last time unit, e.g. `3 seconds ago`
 
     const lastMatch = matches.pop()
 
     if (lastMatch) {
-      // 若最后的时间单元含有 `前`、`以前`、`之前` 等标识字段，减去相应的时间长度
-      // 如 `1分10秒前`
+      // 📌 If the last time unit carries a marker such as `ago` / `before`, subtract the matching duration
+      // 📌 e.g. `1 minute 10 seconds ago`
 
       const beforeMatches = /(.*)(?:前|ago)$/.exec(lastMatch)
       if (beforeMatches) {
         matches.push(beforeMatches[1])
-        // duration 这个插件有 bug，他会重新实现 subtract 这个方法，并且不会处理 weeks。用 ms 就可以调用默认的方法
+        // 🐛 The duration plugin has a bug: it re-implements subtract and ignores weeks, so use ms to call the default method
         return dayjs().subtract(dayjs.duration(toDurations(matches))).toDate()
       }
 
-      // 若最后的时间单元含有 `后`、`以后`、`之后` 等标识字段，加上相应的时间长度
-      // 如 `1分10秒后`
+      // 📌 If the last time unit carries a marker such as `later` / `after`, add the matching duration
+      // 📌 e.g. `1 minute 10 seconds later`
 
       const afterMatches = /(?:^in(.*)|(.*)[后後])$/.exec(lastMatch)
       if (afterMatches) {
@@ -181,8 +181,8 @@ export function parseRelativeDate(date: string, timezone: string = "UTC") {
           .toDate()
       }
 
-      // 以下处理日期字符串 date 含有特殊词的情形
-      // 如 `今天1点10分`
+      // 📌 The next block handles the date strings that contain special words
+      // 📌 e.g. `today at 1:10`
 
       matches.push(lastMatch)
     }
@@ -194,7 +194,7 @@ export function parseRelativeDate(date: string, timezone: string = "UTC") {
         if (wordMatches) {
           matches.unshift(wordMatches[1])
 
-          // 取特殊词对应日零时为起点，加上相应的时间长度
+          // 📌 Start from midnight of the day the special word points to, then add the duration
 
           return dayjs.tz(w.startAt
             .set("hour", 0)
@@ -208,14 +208,14 @@ export function parseRelativeDate(date: string, timezone: string = "UTC") {
       }
     }
   } else {
-    // 若日期字符串 date 不匹配 patterns 中所有模式，则默认为 `特殊词 + 标准时间格式` 的情形，此时直接将特殊词替换为对应日期
-    // 如今天为 `2022-03-22`，则 `今天 20:00` => `2022-03-22 20:00`
+    // 📌 If the date string matches none of the patterns, it is the `special word + standard time` shape, so the special word is replaced by its date
+    // 📌 e.g. with today = 2022-03-22, `today 20:00` becomes `2022-03-22 20:00`
 
     for (const w of words()) {
       const wordMatches = w.regExp.exec(theDate)
       if (wordMatches) {
-        // The default parser of dayjs() can parse '8:00 pm' but not '8:00pm'
-        // so we need to insert a space in between
+        // 📌 The default parser of dayjs() can parse '8:00 pm' but not '8:00pm'
+        // 📌 so we need to insert a space in between
         return dayjs.tz(`${w.startAt.add(offset).format("YYYY-MM-DD")} ${/a|pm$/.test(wordMatches[1]) ? wordMatches[1].replace(/a|pm/, " $&") : wordMatches[1]}`, timezone).toDate()
       }
     }

@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 
 /**
- * Generic separator (shadcn convention).
+ * 📌 Generic separator (shadcn convention).
  * Board dividers are always hairline rules used for grouping, never decoration.
  */
 export function Separator({

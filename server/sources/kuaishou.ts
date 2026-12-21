@@ -25,28 +25,28 @@ interface HotRankData {
 }
 
 export default defineSource(async () => {
-  // 获取快手首页HTML
+  // 📌 Fetch the Kuaishou home page HTML
   const html = await myFetch("https://www.kuaishou.com/?isHome=1")
-  // 提取window.__APOLLO_STATE__中的数据
+  // 📌 Extract the data of window.__APOLLO_STATE__
   const matches = (html as string).match(/window\.__APOLLO_STATE__\s*=\s*(\{.+?\});/)
   if (!matches) {
     throw new Error("无法获取快手热榜数据")
   }
 
-  // 解析JSON数据
+  // 📌 Parse the JSON data
   const data: KuaishouRes = JSON.parse(matches[1])
 
-  // 获取热榜数据ID
+  // 📌 Get the hot list data id
   const hotRankId = data.defaultClient.ROOT_QUERY["visionHotRank({\"page\":\"home\"})"].id
 
-  // 获取热榜列表数据
+  // 📌 Get the hot list entries
   const hotRankData = data.defaultClient[hotRankId] as HotRankData
-  // 转换数据格式
+  // 📌 Convert the data format
   return hotRankData.items.filter(k => data.defaultClient[k.id].tagType !== "置顶").map((item) => {
-    // 从id中提取实际的热搜词
+    // 📌 Extract the real search term from the id
     const hotSearchWord = item.id.replace("VisionHotRankItem:", "")
 
-    // 获取具体的热榜项数据
+    // 📌 Get the data of the concrete hot list item
     const hotItem = data.defaultClient[item.id]
 
     return {

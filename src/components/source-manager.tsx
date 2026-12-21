@@ -21,7 +21,7 @@ import { useLogin } from "~/hooks/useLogin"
 import { useFocus } from "~/hooks/useFocus"
 import { cn } from "~/lib/utils"
 
-/** Filter id of the sources that belong to no tag at all. */
+/** 📌 Filter id of the sources that belong to no tag at all. */
 const UNTAGGED_FILTER = "untagged"
 
 interface Row {
@@ -29,14 +29,14 @@ interface Row {
   name: string
   title?: string
   desc?: string
-  /** Favorited sources are the ones that show up on a board. */
+  /** 📌 Favorited sources are the ones that show up on a board. */
   favorite: boolean
   tagIds: string[]
   keywords: string
 }
 
 /**
- * "More" dialog: one place to manage tags, to add / remove sources and to
+ * 📌 "More" dialog: one place to manage tags, to add / remove sources and to
  * assign sources to tags.
  *
  * Tag membership is multi-select - a source can live in several tags at once -
@@ -60,7 +60,7 @@ export function SourceManager() {
   const tags = prefs.tags
   const { createTag, atLimit } = useCreateTag()
 
-  // Global Cmd/Ctrl+K shortcut toggles the dialog, keeping the old search shortcut.
+  // 📌 Global Cmd/Ctrl+K shortcut toggles the dialog, keeping the old search shortcut.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
@@ -81,7 +81,7 @@ export function SourceManager() {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     const timer = window.setTimeout(() => {
-      // A freshly created tag keeps the focus on its name field.
+      // 📌 A freshly created tag keeps the focus on its name field.
       const active = document.activeElement
       if (active instanceof HTMLInputElement && active.dataset.tagId) return
       inputRef.current?.focus()
@@ -143,8 +143,8 @@ export function SourceManager() {
     ...tags.map(tag => ({ id: tag.id, label: tag.name, count: counts[tag.id] ?? 0 })),
   ]
 
-  // A tag that was just created gets its name field focused, so it can be
-  // renamed without hunting for the right row.
+  // 📌 A tag that was just created gets its name field focused, so it can be
+  // 📌 renamed without hunting for the right row.
   useEffect(() => {
     if (!open || !focusTagId) return
     const input = document.querySelector(`[data-tag-id="${focusTagId}"]`)
@@ -192,9 +192,9 @@ export function SourceManager() {
         tagMembership: { ...prev.tagMembership, [tagId]: next },
       }
     })
-    // Adding a source to a tag favorites it as well: the favorite star is the
-    // switch that decides whether a source shows up on a board, so tagging a
-    // source has to bring it onto that board right away.
+    // 📌 Adding a source to a tag favorites it as well: the favorite star is the
+    // 📌 switch that decides whether a source shows up on a board, so tagging a
+    // 📌 source has to bring it onto that board right away.
     if (added) focus(sourceId)
   }
 
@@ -425,7 +425,7 @@ export function SourceManager() {
                           })}
                         </div>
 
-                        {/* Favorite toggle: the single switch that puts a source on a board. */}
+                        {/* 📌 Favorite toggle: the single switch that puts a source on a board. */}
                         <button
                           type="button"
                           onClick={() => toggleFocus(row.id)}
@@ -507,7 +507,7 @@ export function SourceManager() {
 }
 
 /**
- * Tag name field. The draft is kept locally so the tag is not renamed while
+ * 📌 Tag name field. The draft is kept locally so the tag is not renamed while
  * the user is still typing (an empty name would drop the tag).
  */
 function TagNameInput({ tag, onCommit }: { tag: SourceTag, onCommit: (name: string) => void }) {

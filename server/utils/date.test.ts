@@ -14,7 +14,7 @@ describe("parseRelativeDate", () => {
 
   const weekday = (d: number) => +new Date(date.getFullYear(), date.getMonth(), date.getDate() + d - (date.getDay() > d ? date.getDay() : date.getDay() + 7))
 
-  // 固定时间
+  // 🧪 Fixed time
   MockDate.set(date)
 
   it("s秒钟前", () => {

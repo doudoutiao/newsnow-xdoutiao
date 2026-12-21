@@ -16,7 +16,7 @@ interface LiveRes {
 interface NewsRes {
   data: {
     items: {
-      // ad
+      // 📌 ad
       resource_type?: string
       resource: Item
     }[]
@@ -31,7 +31,7 @@ interface HotRes {
 
 const apiBase = "https://api-one-wscn.awtmt.com/apiv1/content"
 
-// https://github.com/DIYgod/RSSHub/blob/master/lib/routes/wallstreetcn/live.ts
+// 📌 https://github.com/DIYgod/RSSHub/blob/master/lib/routes/wallstreetcn/live.ts
 const live = defineSource(async () => {
   const apiUrl = `${apiBase}/lives?channel=global-channel&limit=30`
 

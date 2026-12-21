@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
     headers: {
       "Accept": "application/vnd.github+json",
       "Authorization": `token ${response.access_token}`,
-      // 必须有 user-agent，在 cloudflare worker 会报错
+      // ⚠️ A user-agent is required, the request errors out in a Cloudflare Worker without it
       "User-Agent": "NewsNow App",
     },
   })
@@ -53,12 +53,12 @@ export default defineEventHandler(async (event) => {
     .setProtectedHeader({ alg: "HS256" })
     .sign(new TextEncoder().encode(process.env.JWT_SECRET!))
 
-  // nitro 有 bug，在 cloudflare 里没法 set cookie
-  // seconds
-  // const maxAge = 60 * 24 * 60 * 60
-  // setCookie(event, "user_jwt", jwtToken, { maxAge })
-  // setCookie(event, "user_avatar", userInfo.avatar_url, { maxAge })
-  // setCookie(event, "user_name", userInfo.name, { maxAge })
+  // 🐛 Nitro has a bug: the cookie cannot be set on Cloudflare
+  // 📌 seconds
+  // 📌 const maxAge = 60 * 24 * 60 * 60
+  // 📌 setCookie(event, "user_jwt", jwtToken, { maxAge })
+  // 📌 setCookie(event, "user_avatar", userInfo.avatar_url, { maxAge })
+  // 📌 setCookie(event, "user_name", userInfo.name, { maxAge })
 
   const params = new URLSearchParams({
     login: "github",

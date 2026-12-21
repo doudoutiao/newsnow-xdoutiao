@@ -3,7 +3,7 @@ import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
 import type { SignalItem } from "~/components/signalboard/types"
 
 /**
- * NewsNow raw data -> SignalItem normalization and display formatting.
+ * 📌 NewsNow raw data -> SignalItem normalization and display formatting.
  * Fields are mapped from the real API response without rewriting content.
  */
 
@@ -72,7 +72,7 @@ function cleanSummary(hover: unknown, title: string): string | undefined {
   let text = cleanInline(hover)
   if (!text) return undefined
 
-  // Some flash sources repeat the headline as a leading "【…】" prefix; strip it when duplicated.
+  // 📌 Some flash sources repeat the headline as a leading "【…】" prefix; strip it when duplicated.
   const bracket = text.match(/^【([^】]{2,})】\s*/)
   if (bracket) {
     const inside = bracket[1].trim()
@@ -106,7 +106,7 @@ function rawId(item: NewsItem): string {
 export const SOURCE_ITEM_LIMIT = 10
 
 /**
- * Keep only the newest N items for one source block, newest first.
+ * 📌 Keep only the newest N items for one source block, newest first.
  * Items without a publish timestamp (e.g. hottest lists) keep their API order
  * after the dated ones, so ranking order is preserved when no time is given.
  */
@@ -123,7 +123,7 @@ export function sourceDisplayName(id: SourceID): string {
   return source.title ? `${source.name} · ${source.title}` : source.name
 }
 
-/** Single source response -> SignalItem[] (normalize fields only, never rewrite content) */
+/** 📌 Single source response -> SignalItem[] (normalize fields only, never rewrite content) */
 export function toSignalItems(response: SourceResponse, sourceId: SourceID): SignalItem[] {
   const label = sourceDisplayName(sourceId)
   const items: SignalItem[] = []
@@ -163,7 +163,7 @@ export function toSignalItems(response: SourceResponse, sourceId: SourceID): Sig
   return items
 }
 
-/** Compact relative time for source cards: just now, N minutes/hours/days ago, or month/day */
+/** 📌 Compact relative time for source cards: just now, N minutes/hours/days ago, or month/day */
 export function formatRelativeTime(timestamp: number, now: number = Date.now()): string {
   if (!timestamp) return ""
   const diff = now - timestamp

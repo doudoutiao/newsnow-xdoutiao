@@ -38,7 +38,7 @@ const pwaOption: Partial<VitePWAOptions> = {
   },
   workbox: {
     navigateFallbackDenylist: [/^\/api/],
-    // sw.js 是旧版本的自销毁 SW，必须始终从网络获取，不能被预缓存
+    // ⚠️ sw.js is the self-destroying service worker of the old version, it must always be fetched from the network and must not be precached
     globIgnores: ["**/sw.js"],
   },
   devOptions: {

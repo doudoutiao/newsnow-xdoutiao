@@ -5,9 +5,9 @@ interface Item {
   title?: string
   brief: string
   shareurl: string
-  // need *1000
+  // 📌 need *1000
   ctime: number
-  // 1
+  // 📌 1
   is_ad: number
 }
 interface TelegraphRes {

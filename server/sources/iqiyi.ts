@@ -39,7 +39,7 @@ const hotRankList = defineSource(async () => {
   const url
         = "https://mesh.if.iqiyi.com/portal/lw/v7/channel/card/videoTab?channelName=recommend"
           + "&data_source=v7_rec_sec_hot_rank_list&tempId=85&count=30&block_id=hot_ranklist"
-          + "&device=14a4b5ba98e790dce6dc07482447cf48&from=webapp" // 这里的device这个参数是必须的，没有的话会直接查询报错
+          + "&device=14a4b5ba98e790dce6dc07482447cf48&from=webapp" // ⚠️ The device parameter is required here, the query fails without it
   const resp = await myFetch<WapResp>(url, {
     headers: { Referer: "https://www.iqiyi.com" },
   })
