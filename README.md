@@ -1,123 +1,174 @@
-# NewsNow Signal
+# info board by xdoutiao
 
-**A daily signal board: read the day's AI and finance signals in one screen — then drag the board into the order you want.**
+> A personal news board organized by tags and fetched on demand: only the sources on the screen you are looking at, one screen for the signals that actually changed today.
 
-English | [简体中文](./README.zh-CN.md) | [日本語](./README.ja-JP.md)
+**小豆条资讯台** · [简体中文](./README.zh-CN.md) · MIT License
 
-![NewsNow Signal AI board in dark theme](./docs/screenshots/ai-board-dark.png)
+<img src="./docs/screenshots/brand-topbar-dark.png" alt="Top bar brand, dark theme" width="420" />
+<img src="./docs/screenshots/brand-topbar-light.png" alt="Top bar brand, light theme" width="420" />
 
-NewsNow Signal aggregates dozens of live feeds into a single grid where **one feed is one card and one card is one color**. Instead of opening a dozen aggregator tabs every morning, you open one page and see what actually changed today — already grouped into **AI / Finance / Other**, already trimmed to the newest items, already laid out in a grid that fits your screen.
+## What this is
 
-It is a working read-first surface, not a firehose: the point is to scan the day in a minute, not to scroll forever.
+info board by xdoutiao is a self-hosted personal news board. You define a few tags, drop the sources you care about into them, and the board fetches only what belongs to the screen you are on:
+
+- the top bar holds your own tags only, there is no global "everything" board;
+- opening a tag requests the sources of that tag, not the whole catalogue;
+- the favorite star is the switch that decides whether a source shows up on a board at all.
+
+Upstream is [newsnext/newsnow](https://github.com/newsnext/newsnow) (MIT, by ourongxing). This fork rebuilds the front end on top of it - tag navigation, per-tag fetching, favorites as the on/off switch, one color per source. Fetching, caching and the deployment base are inherited from upstream.
 
 ## Features
 
-- **Multi-feed aggregation** — dozens of AI, finance, and general-interest feeds fetched server-side and cached, so the board loads fast instead of hitting every site on every visit.
-- **Latest 10 items per feed** — each card is capped at the 10 freshest entries of its source (`SOURCE_ITEM_LIMIT`), so a card stays a summary of the source rather than a feed dump.
-- **One monochrome hue per feed** — each source gets its own stable color, derived from its id, so you recognize a feed by its block before you read its name.
-- **Drag to reorder** — grab the handle on a card and move it; the order persists locally and you can also drag a card across boards.
-- **Auto-fill responsive grid** — the grid follows the container width (`auto-fill`, 276px minimum column): 4 columns at 1280px, fewer on narrow screens, more when the window is zoomed out.
-- **Light and dark themes** — a full second palette, readable at night, toggleable from the top bar.
-- **Three category boards** — AI, Finance, and Other in the top navigation; every other entry point stays behind **More**.
-- **Add and manage feeds** — from the **More** dialog you can search feeds, assign each one to a board, or take it off the board entirely.
-- **Per-feed and per-board refresh** — refresh one card or the whole board, with progress shown while it runs.
-- **Narrow-screen ready** — a single readable column on phones.
+### Custom tags
 
-## Screenshots
+- Up to **10 tags**. Three renameable tags (AI / Finance / Other) ship with the app, and you can create, rename and delete your own.
+- A source can belong to **several tags** at once: tick the tags in the "More" dialog, or drag a source card onto a tag in the top bar.
+- Tags can be dragged into a new order; the order is kept on the machine.
 
-| AI board | Finance board |
-| :---: | :---: |
-| ![AI board, dark theme](./docs/screenshots/ai-board-dark.png) | ![Finance board, dark theme](./docs/screenshots/finance-board-dark.png) |
+### Fetching on demand
 
-| Other board | Source manager |
-| :---: | :---: |
-| ![Other board, dark theme](./docs/screenshots/other-board-dark.png) | ![Source manager, dark theme](./docs/screenshots/source-manager-dark.png) |
+- A tag board only requests the sources of that tag. A tag without sources issues no request at all and shows the onboarding guide.
+- Every source shows its **latest 10 items**.
+- The source grid follows the container width (`auto-fill` + `minmax(min(276px, 100%), 1fr)`): four columns at 1280px, more on a wider window or when the browser is zoomed out.
+- Every source gets its own color (Adobe Color "Monochromatic" harmony), with both the dark and the light theme tuned for contrast.
 
-| Light theme | Mobile |
-| :---: | :---: |
-| ![AI board, light theme](./docs/screenshots/ai-board-light.png) | ![AI board on mobile](./docs/screenshots/ai-board-mobile-dark.png) |
+### The favorite star is the "show it on a board" switch
 
-<details>
-<summary>More screenshots</summary>
+- A tag board only lists the sources that belong to the tag **and** are favorited.
+- Unfavoriting a source removes it from **every tag board** and from the favorite board (`/c/focus`) at once; favoriting it again brings it back.
+- Adding a source to a tag favorites it as well, and it shows up on that board right away.
+- Favorites live in the localStorage key `metadata` under `data.focus`.
 
-| Finance board, light theme | Other board, light theme |
-| :---: | :---: |
-| ![Finance board, light theme](./docs/screenshots/finance-board-light.png) | ![Other board, light theme](./docs/screenshots/other-board-light.png) |
+### Ordering, theme and devices
 
-| Source manager, light theme | Loading state |
-| :---: | :---: |
-| ![Source manager, light theme](./docs/screenshots/source-manager-light.png) | ![Loading state](./docs/screenshots/ai-board-loading-dark.png) |
+- Both the top bar tags and the source cards on a board can be **dragged into a new order**, kept on the machine (native HTML5 drag and drop, no extra dependency).
+- One click switches between the dark and the light theme, without a flash on reload: an inline script applies the saved theme before the first paint.
+- **PWA**: installable on a desktop, and it works fine on a phone. **Touch drag and drop is not supported** (HTML5 drag and drop has no touch equivalent), so manage tags from the list in the "More" dialog on mobile.
 
-</details>
+### The "More" dialog
 
-## Quick start
+Search sources (name, title or pinyin), filter by tag, add or remove sources from tags, favorite a source, reset the preferences. Shortcut: `⌘ / Ctrl + K`.
 
-**Requirements:** Node.js 24. The bundled `better-sqlite3` ships prebuilt binaries for the Node 24 ABI; on newer major versions the native module has to compile from source.
+<img src="./docs/screenshots/favorite-board-before-dark.png" alt="The AI tag board lists only the sources of that tag that are favorited" />
+
+<img src="./docs/screenshots/favorite-board-after-dark.png" alt="After unfavoriting, the same tag board is empty" />
+
+<img src="./docs/screenshots/source-manager-favorite-dark.png" alt="The More dialog: manage tags, search sources, assign tags, favorite a source" />
+
+<img src="./docs/screenshots/tag-order-before-dark.png" alt="Before dragging the tag order" width="420" />
+<img src="./docs/screenshots/tag-order-after-dark.png" alt="After dragging the AI tag to the end" width="420" />
+
+## Getting started
+
+### Local development
+
+Needs Node.js 20+ and pnpm (the repo ships a `pnpm-lock.yaml`).
 
 ```bash
-npm install
-npm run dev
+corepack enable        # prepares pnpm from the packageManager field in package.json
+pnpm install
+pnpm dev               # http://localhost:5173
 ```
 
-Then open **http://localhost:5173/**.
+`pnpm dev` runs `presource` first (fetches the icons and regenerates `shared/sources.json`), then starts Vite. The Nitro API is served under `/api` on the same address.
 
-`npm run dev` is not just `vite dev` — it first runs the `presource` script:
+Common commands:
 
-```json
-"dev": "npm run presource && cross-env NODE_OPTIONS=--use-env-proxy vite dev"
+```bash
+pnpm build       # build output lands in dist/output
+pnpm start       # run the built server with node (needs .env.server)
+pnpm typecheck   # tsc --noEmit over the node and the app tsconfig
+pnpm lint        # eslint
+pnpm test        # vitest
 ```
 
-`presource` (`tsx ./scripts/favicon.ts && tsx ./scripts/source.ts`) fetches source metadata, regenerates `shared/sources.json` and `shared/updated-sources.ts`, and writes the site favicons — so the source list is rebuilt from the live registry on every dev start. The dev server then serves the app on port **5173**.
-
-The repository also ships a `pnpm-lock.yaml`; `pnpm install && pnpm dev` works the same way.
-
-> The dev script sets `--use-env-proxy`, so `HTTP_PROXY` / `HTTPS_PROXY` are honoured. A feed that times out behind a restricted network usually fails for network reasons, not code reasons.
-
-### Optional environment file
-
-Copy `example.env.server` to `.env.server` if you want caching, GitHub login, or a database:
+The server environment variables have a template, `example.env.server`:
 
 ```bash
 cp example.env.server .env.server
 ```
 
-Without credentials the board still works — login and caching are simply disabled.
+The board works without filling in the GitHub credentials.
 
-## Managing feeds
+### Docker
 
-**In the app:** open **More** → search for a feed → assign it to **AI / Finance / Other**, or remove it from the board. Choices are stored locally in your browser.
-
-**In code:** a feed has two halves — metadata in `shared/pre-sources.ts` and the fetch logic in `server/sources/<id>.ts`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full walkthrough.
-
-## Build and deploy
+The repo ships a `Dockerfile` (build stage: `pnpm install && pnpm run build`, runtime stage: `node:20.12.2-alpine` listening on `0.0.0.0:4444`) plus a compose file that builds it locally:
 
 ```bash
-npm run build
+docker compose -f docker-compose.local.yml up --build
+# → http://localhost:4444
 ```
 
-Static output lands in `dist/output/public`, the server bundle in `dist/output/server`.
+Note: the default `docker-compose.yml` pulls the upstream image `ghcr.io/ourongxing/newsnow:latest`, not this fork. Use `docker-compose.local.yml` to run your own build.
 
-- **Docker:** `docker compose up` (see `docker-compose.yml`).
-- **Cloudflare Pages:** build command `npm run build`, output directory `dist/output/public`; copy `example.wrangler.toml` to `wrangler.toml` and fill in the D1 database id.
+## Adding your own source
+
+A source has two halves and **the ids must match exactly**, otherwise `/api/s` treats it as invalid:
+
+1. **Declare it** in `originSources` in `shared/pre-sources.ts`; the key is the source id.
+
+   ```ts
+   export const originSources = {
+     "my-source": {
+       name: "My source",
+       title: "Latest updates",
+       type: "realtime", // "hottest" = a ranked list, "realtime" = a timeline
+       category: "ai", // the default tag it is seeded into: ai / finance / other
+       color: "blue",
+       home: "https://example.com",
+       interval: Time.Default,
+     },
+   } as const satisfies Record<string, OriginSource>
+   ```
+
+2. **Fetch it** in a new `server/sources/<id>.ts` that exports `defineSource(...)` and returns `NewsItem[]`. On the server, `defineSource`, `myFetch` and `sources` are auto-imported, no import needed.
+
+   ```ts
+   export default defineSource(async () => {
+     const res = await myFetch("https://example.com/feed.json")
+     return res.items.map((item: any) => ({
+       id: item.id,
+       title: item.title,
+       url: item.url,
+       extra: { date: item.timestamp },
+     }))
+   })
+   ```
+
+3. **Icon**: put it at `public/icons/<id>.png`. `pnpm presource` downloads the icon once from the `home` url (and skips it when the file already exists).
+
+Run `pnpm presource` once after your change (`pnpm dev` and `pnpm build` run it for you) so that `shared/sources.json` is regenerated.
+
+The sources this fork added live in a single file, `server/sources/signal.ts`, with their ids prefixed by `signal-` (for example `signal-arxiv-ai`, `signal-openai`, `signal-cnbc`) so they never collide with the upstream ids. Follow the same pattern to add more official RSS feeds or blogs.
+
+## Data and privacy
+
+- **The preferences stay on your machine.** Tags, tag membership, favorites and the drag order are stored in the browser localStorage:
+  - `newsnow-source-prefs` → the tag list, the tag-to-source membership, the removed sources and the per-board order;
+  - `metadata` → the favorite list (`data.focus`);
+  - `newsnow-theme` → the dark or light theme.
+- **No account.** Tags, membership, favorites and ordering do not depend on a login. Clearing the browser data wipes them; the "More" dialog can also reset the preferences.
+- **The board preferences are not sent anywhere.** They live in the browser and are not part of any request to the server.
+- The upstream template still carries a Google Analytics snippet in `index.html`. Delete that block if you do not want any statistics in your own deployment.
+- The upstream GitHub login and sync endpoints are still in the server code, but this fork has no entry point for them in the UI; leaving `G_CLIENT_ID` and `G_CLIENT_SECRET` empty changes nothing.
 
 ## Roadmap
 
-- Rebrand the running UI (the in-app header still carries the upstream product name).
-- Scheduled cache warming, so the board is already fresh when you open it.
-- An AI processing layer over the fetched items.
+Still in discussion:
 
-## Acknowledgements
+- **Source list**: keep curating the catalogue and the grouping.
+- **MCP output**: expose the board data through MCP.
+- **Deployment shape**: settle on how to self-host it (Docker, Cloudflare Pages, ...).
 
-NewsNow Signal is built on top of [**newsnext/newsnow**](https://github.com/newsnext/newsnow), the elegant news reader by **ourongxing**, used under its MIT license. The upstream MIT license text and original copyright notice are retained verbatim in [LICENSE](./LICENSE); the changes in this repository were made by [**doudoutiao**](https://github.com/doudoutiao).
+## License and credits
 
-This repository is published independently as `doudoutiao/newsnow-xdoutiao`, not as a fork of the upstream project.
+This project is released under the **MIT License**, the full text is in [LICENSE](./LICENSE).
 
-## License
+- Upstream: [newsnext/newsnow](https://github.com/newsnext/newsnow) by **ourongxing**, MIT licensed. The upstream copyright notice and license text are kept unchanged in [LICENSE](./LICENSE); the modifications of this fork are recorded in [NOTICE](./NOTICE).
+- This fork (**doudoutiao**) rebuilds the front end on top of upstream: custom tags in the top bar with drag ordering, fetching per tag, the favorite star as the switch that puts a source on a board, one color per source with a dark and a light theme, and the repo-wide normalization of comments to English with a purpose emoji.
+- Thanks to the upstream author and to all contributors.
 
-[MIT](./LICENSE) — original copyright © 2024 ourongxing retained; modifications © 2026 doudoutiao.
+## Conventions
 
-## Localizations
-
-- **English** — this file.
-- **简体中文** — [README.zh-CN.md](./README.zh-CN.md)
-- **日本語** — [README.ja-JP.md](./README.ja-JP.md) (points back to this English README).
+- Comments are written in English and start with one emoji that states their purpose: 📌 general note, ⚠️ caveat, 🐛 bug fix, 🔍 debugging, 🧪 test, 🔧 configuration, 🚧 todo, 🎨 styling, ⚡ performance.
+- Commit messages are written in English, one feature per commit.
