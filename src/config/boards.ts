@@ -1,6 +1,7 @@
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
 import { type SourcePrefs, type SourceTag, type TagGroupSet, applySourceOrder } from "~/atoms/sourcePrefs"
+import { BRAND_ZH } from "~/config/brand"
 
 /**
  * Board configuration for the tag boards
@@ -122,7 +123,7 @@ export const FOCUS_BOARD: BoardMeta = {
   id: "focus",
   navLabel: "收藏",
   eyebrow: "收藏 · 关注",
-  title: "收藏信号台",
+  title: `${BRAND_ZH} · 收藏`,
   question: "你收藏的源，最新的信号都在这里。",
   sourceVariant: "accent",
   itemSourceVariant: "accent",
@@ -134,8 +135,8 @@ export function getTagBoardMeta(tag: SourceTag): BoardMeta {
     id: tag.id,
     navLabel: tag.name,
     eyebrow: `${tag.name} · 标签`,
-    title: `${tag.name}信号台`,
-    question: `「${tag.name}」标签下的源，最新信号都在这里。`,
+    title: `${BRAND_ZH} · ${tag.name}`,
+    question: `「${tag.name}」标签下已收藏的源，最新信号都在这里。`,
     sourceVariant: "accent",
     itemSourceVariant: "accent",
   }

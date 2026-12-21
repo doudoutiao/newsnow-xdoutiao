@@ -18,7 +18,7 @@ export function Onboarding() {
     <section className="w-full">
       <EmptyState
         title="还没有任何标签"
-        description="NewsNow 现在由你自己的标签组织。先建一个标签，再把想看的源加进去，这里就会出现它们最新的条目。"
+        description="小豆条资讯台 由你自己的标签组织。先建一个标签，再把想看的源加进去，这里就会出现它们最新的条目。"
         actionLabel="添加源"
         onAction={() => setSourceManagerOpen(true)}
         secondaryActionLabel="新建标签"

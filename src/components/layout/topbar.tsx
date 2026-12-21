@@ -6,6 +6,7 @@ import { Moon, MoreHorizontal, Plus, Sun } from "lucide-react"
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
 import { sourceManagerOpenAtom } from "~/atoms"
+import { BRAND_EN, BRAND_ZH } from "~/config/brand"
 import { MAX_TAGS, sourcePrefsAtom } from "~/atoms/sourcePrefs"
 import { Button } from "~/components/ui/button"
 import { useCreateTag } from "~/hooks/useCreateTag"
@@ -102,7 +103,7 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-[1640px] items-center justify-between gap-2 px-space-4 sm:px-space-6 lg:px-space-8">
-        <Link to="/" className="flex min-w-0 shrink items-center gap-space-3" aria-label="NewsNow 首页">
+        <Link to="/" className="flex min-w-0 shrink items-center gap-space-3" aria-label={`${BRAND_ZH} 首页`}>
           <span
             aria-hidden
             className="grid size-7 shrink-0 place-items-center rounded-control border border-line bg-soft text-accent"
@@ -119,8 +120,8 @@ export function Topbar() {
               <path d="M3 13h4l3-8 4 16 3-8h4" />
             </svg>
           </span>
-          <span className="hidden truncate text-[14px] font-medium tracking-[-0.01em] text-ink sm:inline">NewsNow</span>
-          <span className="hidden text-label text-muted md:inline">每日信号台</span>
+          <span className="hidden min-w-0 truncate text-[14px] font-medium tracking-[-0.01em] text-ink sm:inline">{BRAND_ZH}</span>
+          <span className="hidden truncate text-label text-muted lg:inline">{BRAND_EN}</span>
         </Link>
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">

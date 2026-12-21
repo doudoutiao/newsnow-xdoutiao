@@ -15,6 +15,7 @@ import { type FilterTab, FilterTabs } from "~/components/signalboard/filter-tabs
 import { RefreshProgress } from "~/components/signalboard/refresh-progress"
 import { StaggerGrid } from "~/components/signalboard/stagger-grid"
 import { Button } from "~/components/ui/button"
+import { brandTitle } from "~/config/brand"
 import {
   FOCUS_BOARD,
   boardScopeId,
@@ -63,7 +64,7 @@ export function BoardPage({ column }: { column: string }) {
 
   const boardId = scope ? boardScopeId(scope) : column
 
-  useTitle(`NewsNow | ${meta?.title ?? "NewsNow"}`)
+  useTitle(brandTitle(meta?.title))
 
   const sourceIds = useMemo<SourceID[]>(() => {
     if (!scope) return []
@@ -254,8 +255,8 @@ export function BoardPage({ column }: { column: string }) {
                 <ErrorState
                   description={
                     data.errorMessage
-                      ? `无法拉取最新信号：${data.errorMessage}。请确认 NewsNow 服务已启动后重试。`
-                      : "无法拉取最新信号。请确认 NewsNow 服务已启动后重试。"
+                      ? `无法拉取最新信号：${data.errorMessage}。请确认小豆条资讯台服务已启动后重试。`
+                      : "无法拉取最新信号。请确认小豆条资讯台服务已启动后重试。"
                   }
                   onRetry={data.reload}
                 />

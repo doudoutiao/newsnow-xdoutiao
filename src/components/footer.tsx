@@ -1,9 +1,14 @@
 import { Author, Homepage } from "@shared/consts"
+import { BRAND_EN, BRAND_ZH } from "~/config/brand"
 
 export function Footer() {
   return (
     <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-center gap-x-3 gap-y-1 px-space-4 text-label text-muted">
-      <span>NewsNow · 每日信号台</span>
+      <span>
+        {BRAND_ZH}
+        {" · "}
+        {BRAND_EN}
+      </span>
       <span aria-hidden>·</span>
       <a
         href={`${Homepage}/blob/main/LICENSE`}
