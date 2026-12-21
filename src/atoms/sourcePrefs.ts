@@ -9,10 +9,14 @@ import type { SourceCategory, SourceID } from "@shared/types"
  * Everything lives in localStorage under "newsnow-source-prefs", so it stays
  * on the machine.
  *
+ * A fresh install starts empty on purpose: the three default tags exist, but
+ * no source is in them yet. The first screen is therefore an onboarding guide
+ * instead of a wall of cards, and the user decides what belongs where.
+ *
  * The legacy shape (a single `categories` map with ai / finance / other) is
  * migrated on first read: the three old boards become the three default tags
- * and the saved category overrides become tag membership, so nothing the user
- * configured is lost.
+ * and the saved category assignments become tag membership, so nothing the
+ * user configured is lost.
  */
 
 /** Maximum number of tags a user can keep. */
@@ -37,7 +41,7 @@ export interface SourcePrefs {
   tagMembership: Record<string, SourceID[]>
   /** Sources the user removed from the boards. */
   hidden: SourceID[]
-  /** Drag order per board, keyed by board id (tag id, "all" or "focus"). */
+  /** Drag order per board, keyed by board id (tag id or "focus"). */
   order: Record<string, SourceID[]>
 }
 
@@ -84,10 +88,22 @@ function isKnownSource(id: string): id is SourceID {
   return Boolean((sources as Record<string, unknown>)[id])
 }
 
-/** Seed the default tags from the category each source ships with. */
-function seedMembership(tags: SourceTag[]): Record<string, SourceID[]> {
+/** Every tag starts out without any source. */
+function emptyMembership(tags: SourceTag[]): Record<string, SourceID[]> {
   const membership: Record<string, SourceID[]> = {}
   for (const tag of tags) membership[tag.id] = []
+  return membership
+}
+
+/**
+ * Seed the tag membership from the category each source ships with.
+ *
+ * Only the legacy migration uses this: users who still carry the old
+ * category shape keep exactly the sources they used to see. A fresh install
+ * starts empty, so the first screen is a guide rather than a full board.
+ */
+function seedMembershipFromCategory(tags: SourceTag[]): Record<string, SourceID[]> {
+  const membership = emptyMembership(tags)
   for (const [id, source] of Object.entries(sources) as [SourceID, (typeof sources)[SourceID]][]) {
     if (source.redirect) continue
     const tagId = CATEGORY_TO_TAG[source.category ?? "other"]
@@ -99,12 +115,12 @@ function seedMembership(tags: SourceTag[]): Record<string, SourceID[]> {
 
 /**
  * Migrate the legacy category prefs into the tag model: the old boards become
- * the default tags, saved category overrides become tag membership and the
+ * the default tags, saved category assignments become tag membership and the
  * saved drag orders move to the matching tag ids.
  */
 function migrateLegacyPrefs(stored: LegacyPrefs): SourcePrefs {
   const tags = DEFAULT_TAGS.map(tag => ({ ...tag }))
-  const tagMembership = seedMembership(tags)
+  const tagMembership = seedMembershipFromCategory(tags)
 
   for (const [id, category] of Object.entries(stored.categories ?? {})) {
     if (!isKnownSource(id) || !category) continue
@@ -187,10 +203,11 @@ export function readSourcePrefs(): SourcePrefs {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
+      // Fresh install: the default tags exist but stay empty on purpose.
       return {
         ...EMPTY_SOURCE_PREFS,
         tags: DEFAULT_TAGS.map(tag => ({ ...tag })),
-        tagMembership: seedMembership(DEFAULT_TAGS),
+        tagMembership: emptyMembership(DEFAULT_TAGS),
       }
     }
     const stored = JSON.parse(raw)
@@ -200,7 +217,7 @@ export function readSourcePrefs(): SourcePrefs {
     return {
       ...EMPTY_SOURCE_PREFS,
       tags: DEFAULT_TAGS.map(tag => ({ ...tag })),
-      tagMembership: seedMembership(DEFAULT_TAGS),
+      tagMembership: emptyMembership(DEFAULT_TAGS),
     }
   }
 }
@@ -228,14 +245,6 @@ export function getTagSourceIds(tagId: string, prefs: SourcePrefs): SourceID[] {
     const source = sources[id]
     return Boolean(source) && !source.redirect && !hidden.has(id)
   })
-}
-
-/** Every source that is not hidden, in catalog order. */
-export function getAllSourceIds(prefs: SourcePrefs): SourceID[] {
-  const hidden = new Set(prefs.hidden)
-  return (Object.entries(sources) as [SourceID, (typeof sources)[SourceID]][])
-    .filter(([id, source]) => !source.redirect && !hidden.has(id))
-    .map(([id]) => id)
 }
 
 /** All selectable (non-redirect) sources, used by the "More" dialog. */

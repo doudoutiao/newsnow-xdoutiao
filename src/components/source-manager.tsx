@@ -6,11 +6,10 @@ import { Homepage, Version } from "@shared/consts"
 import pinyin from "@shared/pinyin.json"
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
-import { focusSourcesAtom, sourceManagerOpenAtom } from "~/atoms"
+import { focusSourcesAtom, focusTagIdAtom, sourceManagerOpenAtom } from "~/atoms"
 import {
   MAX_TAGS,
   type SourceTag,
-  createTagId,
   getCatalogSourceIds,
   sourcePrefsAtom,
 } from "~/atoms/sourcePrefs"
@@ -18,9 +17,13 @@ import { FilterTabs } from "~/components/signalboard/filter-tabs"
 import { SourceIcon } from "~/components/source-icon"
 import { Button } from "~/components/ui/button"
 import { sourceAccentStyle } from "~/lib/source-accent"
+import { useCreateTag } from "~/hooks/useCreateTag"
 import { useLogin } from "~/hooks/useLogin"
 import { useFocus } from "~/hooks/useFocus"
 import { cn } from "~/lib/utils"
+
+/** Filter id of the sources that belong to no tag at all. */
+const UNTAGGED_FILTER = "untagged"
 
 interface Row {
   id: SourceID
@@ -52,8 +55,11 @@ export function SourceManager() {
   const [tagFilter, setTagFilter] = useState("all")
   const [onlyHidden, setOnlyHidden] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const focusTagId = useAtomValue(focusTagIdAtom)
+  const [, setFocusTagId] = useAtom(focusTagIdAtom)
 
   const tags = prefs.tags
+  const { createTag, atLimit } = useCreateTag()
 
   // Global Cmd/Ctrl+K shortcut toggles the dialog, keeping the old search shortcut.
   useEffect(() => {
@@ -75,7 +81,12 @@ export function SourceManager() {
     document.addEventListener("keydown", onKeyDown)
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 30)
+    const timer = window.setTimeout(() => {
+      // A freshly created tag keeps the focus on its name field.
+      const active = document.activeElement
+      if (active instanceof HTMLInputElement && active.dataset.tagId) return
+      inputRef.current?.focus()
+    }, 30)
     return () => {
       document.removeEventListener("keydown", onKeyDown)
       document.body.style.overflow = previousOverflow
@@ -117,17 +128,36 @@ export function SourceManager() {
   const filteredRows = useMemo(() => {
     const needle = query.trim().toLowerCase()
     return rows.filter((row) => {
-      if (tagFilter !== "all" && !row.tagIds.includes(tagFilter)) return false
+      if (tagFilter === UNTAGGED_FILTER) {
+        if (row.tagIds.length > 0) return false
+      } else if (tagFilter !== "all" && !row.tagIds.includes(tagFilter)) {
+        return false
+      }
       if (onlyHidden && !row.hidden) return false
       if (needle && !row.keywords.includes(needle)) return false
       return true
     })
   }, [onlyHidden, query, rows, tagFilter])
 
+  const untaggedCount = rows.filter(row => row.tagIds.length === 0).length
+
   const tabs = [
-    { id: "all", label: "全部", count: rows.length },
+    { id: "all", label: "全部来源", count: rows.length },
+    { id: UNTAGGED_FILTER, label: "未归类", count: untaggedCount },
     ...tags.map(tag => ({ id: tag.id, label: tag.name, count: counts[tag.id] ?? 0 })),
   ]
+
+  // A tag that was just created gets its name field focused, so it can be
+  // renamed without hunting for the right row.
+  useEffect(() => {
+    if (!open || !focusTagId) return
+    const input = document.querySelector(`[data-tag-id="${focusTagId}"]`)
+    if (input instanceof HTMLInputElement) {
+      input.focus()
+      input.select()
+    }
+    setFocusTagId(null)
+  }, [focusTagId, open, setFocusTagId])
 
   const renameTag = (tagId: string, name: string) => {
     const next = name.trim()
@@ -152,17 +182,6 @@ export function SourceManager() {
       }
     })
     setTagFilter(current => (current === tagId ? "all" : current))
-  }
-
-  const addTag = () => {
-    if (prefs.tags.length >= MAX_TAGS) return
-    const id = createTagId(prefs.tags)
-    const name = `新标签 ${prefs.tags.length + 1}`
-    setPrefs(prev => ({
-      ...prev,
-      tags: [...prev.tags, { id, name }],
-      tagMembership: { ...prev.tagMembership, [id]: [] },
-    }))
   }
 
   const toggleSourceTag = (sourceId: SourceID, tagId: string) => {
@@ -204,8 +223,6 @@ export function SourceManager() {
     || tags.some(tag => !(prefs.tagMembership[tag.id] ?? []).length)
 
   if (!open) return null
-
-  const atTagLimit = tags.length >= MAX_TAGS
 
   return (
     <div
@@ -292,15 +309,15 @@ export function SourceManager() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={addTag}
-                disabled={atTagLimit}
-                title={atTagLimit ? `标签数量已达上限（${MAX_TAGS} 个）` : "新建一个标签"}
+                onClick={() => createTag()}
+                disabled={atLimit}
+                title={atLimit ? `标签数量已达上限（${MAX_TAGS} 个）` : "新建一个标签"}
                 className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-page px-2.5 text-label text-ink-2 transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink-2"
               >
                 <Plus className="size-3.5 stroke-[1.5]" aria-hidden />
                 新建标签
               </button>
-              {atTagLimit
+              {atLimit
                 ? (
                     <span className="text-micro text-muted">
                       已达上限（
@@ -552,6 +569,7 @@ function TagNameInput({ tag, onCommit }: { tag: SourceTag, onCommit: (name: stri
         }
       }}
       aria-label={`标签名称 ${tag.name}`}
+      data-tag-id={tag.id}
       className="h-8 min-w-0 flex-1 rounded-control border border-line bg-page px-2.5 text-dense text-ink focus:border-accent/40 focus:outline-none"
     />
   )

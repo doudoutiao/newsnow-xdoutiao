@@ -2,18 +2,24 @@ import { useEffect, useState } from "react"
 import type { DragEvent } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { useAtom, useAtomValue } from "jotai"
-import { Moon, MoreHorizontal, Sun } from "lucide-react"
+import { Moon, MoreHorizontal, Plus, Sun } from "lucide-react"
 import { sources } from "@shared/sources"
 import type { SourceID } from "@shared/types"
 import { sourceManagerOpenAtom } from "~/atoms"
-import { sourcePrefsAtom } from "~/atoms/sourcePrefs"
+import { MAX_TAGS, sourcePrefsAtom } from "~/atoms/sourcePrefs"
+import { Button } from "~/components/ui/button"
+import { useCreateTag } from "~/hooks/useCreateTag"
 import { useTheme } from "~/hooks/useTheme"
 import { SOURCE_DRAG_MIME } from "~/lib/source-order"
 import { cn } from "~/lib/utils"
 
 /**
- * Top bar: brand, the "all" board and the user's tag pills, the light/dark
- * theme toggle and the "More" source manager trigger.
+ * Top bar: brand, the user's tag pills, the light/dark theme toggle and the
+ * "More" source manager trigger.
+ *
+ * The navigation holds the tags only - there is no global "all" board, so a
+ * fresh install opens on an onboarding guide instead of a full catalog. The
+ * new-tag entry next to the pills is highlighted while no tag holds a source.
  *
  * Tag pills are also drop targets: dragging a source card onto a tag adds
  * that source to the tag. A source may live in several tags at once, so the
@@ -23,18 +29,22 @@ export function Topbar() {
   const { isDark, toggleTheme } = useTheme()
   const [managerOpen, setManagerOpen] = useAtom(sourceManagerOpenAtom)
   const [, setPrefs] = useAtom(sourcePrefsAtom)
-  const tags = useAtomValue(sourcePrefsAtom).tags
+  const prefs = useAtomValue(sourcePrefsAtom)
+  const tags = prefs.tags
   const pathname = useRouterState({ select: state => state.location.pathname })
   const [dragOverTag, setDragOverTag] = useState<string | null>(null)
+  const { createTag, atLimit } = useCreateTag({ openManager: true })
 
-  const currentColumn = pathname === "/"
-    ? "all"
-    : pathname.startsWith("/c/")
-      ? pathname.slice(3).split("/")[0]
-      : null
+  const pathColumn = pathname.startsWith("/c/") ? pathname.slice(3).split("/")[0] : null
+  // The home route opens the first tag, so that pill stays highlighted there.
+  const activeTagId = pathColumn ?? (pathname === "/" ? tags[0]?.id ?? null : null)
 
-  const isActive = (column: string) =>
-    pathname === `/c/${column}` || (column === "all" && pathname === "/")
+  const isActive = (tagId: string) => activeTagId === tagId
+
+  // While no tag holds a source the app is still empty, so the new-tag entry
+  // is highlighted to make the first step obvious.
+  const isEmpty = tags.length === 0
+    || tags.every(tag => (prefs.tagMembership[tag.id] ?? []).length === 0)
 
   const hasSourceDrag = (event: DragEvent<HTMLElement>) =>
     Array.from(event.dataTransfer.types).includes(SOURCE_DRAG_MIME)
@@ -52,7 +62,7 @@ export function Topbar() {
 
   const handleTagDragOver = (tagId: string, event: DragEvent<HTMLAnchorElement>) => {
     if (!hasSourceDrag(event)) return
-    if (tagId === currentColumn) {
+    if (tagId === activeTagId) {
       event.dataTransfer.dropEffect = "none"
       setDragOverTag(null)
       return
@@ -113,45 +123,51 @@ export function Topbar() {
           <span className="hidden text-label text-muted md:inline">每日信号台</span>
         </Link>
 
-        <nav aria-label="标签切换" className="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto sm:gap-1">
-          <Link
-            to="/"
-            aria-current={isActive("all") ? "page" : undefined}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5">
+          <nav aria-label="标签切换" className="flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-1">
+            {tags.map((tag) => {
+              const active = isActive(tag.id)
+              const dropActive = dragOverTag === tag.id
+              return (
+                <Link
+                  key={tag.id}
+                  to="/c/$column"
+                  params={{ column: tag.id }}
+                  aria-current={active ? "page" : undefined}
+                  onDragOver={event => handleTagDragOver(tag.id, event)}
+                  onDragLeave={handleTagDragLeave}
+                  onDrop={event => handleTagDrop(tag.id, event)}
+                  className={cn(
+                    "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
+                    active
+                      ? "bg-soft text-ink"
+                      : dropActive
+                        ? "bg-accent/15 text-ink ring-1 ring-accent/40"
+                        : "text-muted hover:bg-soft/70 hover:text-ink-2",
+                  )}
+                >
+                  {tag.name}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <Button
+            type="button"
+            variant={isEmpty ? "accent" : "outline"}
+            size="sm"
+            onClick={() => createTag()}
+            disabled={atLimit}
+            title={atLimit ? `标签数量已达上限（${MAX_TAGS} 个）` : "新建一个标签"}
             className={cn(
-              "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
-              isActive("all")
-                ? "bg-soft text-ink"
-                : "text-muted hover:bg-soft/70 hover:text-ink-2",
+              "h-8 shrink-0 gap-1.5",
+              isEmpty ? "px-3 text-dense font-medium" : "px-2.5 text-label",
             )}
           >
-            全部
-          </Link>
-          {tags.map((tag) => {
-            const active = isActive(tag.id)
-            const dropActive = dragOverTag === tag.id
-            return (
-              <Link
-                key={tag.id}
-                to="/c/$column"
-                params={{ column: tag.id }}
-                aria-current={active ? "page" : undefined}
-                onDragOver={event => handleTagDragOver(tag.id, event)}
-                onDragLeave={handleTagDragLeave}
-                onDrop={event => handleTagDrop(tag.id, event)}
-                className={cn(
-                  "whitespace-nowrap rounded-pill px-2.5 py-1.5 text-label transition-colors duration-fast ease-out sm:px-3 sm:text-dense",
-                  active
-                    ? "bg-soft text-ink"
-                    : dropActive
-                      ? "bg-accent/15 text-ink ring-1 ring-accent/40"
-                      : "text-muted hover:bg-soft/70 hover:text-ink-2",
-                )}
-              >
-                {tag.name}
-              </Link>
-            )
-          })}
-        </nav>
+            <Plus className="size-3.5 stroke-[1.5]" aria-hidden />
+            新建标签
+          </Button>
+        </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
           <button

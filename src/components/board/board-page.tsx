@@ -3,15 +3,10 @@ import type { DragEvent } from "react"
 import { useAtom, useAtomValue } from "jotai"
 import { RefreshCw } from "lucide-react"
 import { useTitle } from "react-use"
-import { metadata } from "@shared/metadata"
 import type { SourceID } from "@shared/types"
 import { currentColumnIDAtom, sourceManagerOpenAtom } from "~/atoms"
 import { primitiveMetadataAtom } from "~/atoms/primitiveMetadataAtom"
-import {
-  getAllSourceIds,
-  getTagSourceIds,
-  sourcePrefsAtom,
-} from "~/atoms/sourcePrefs"
+import { getTagSourceIds, sourcePrefsAtom } from "~/atoms/sourcePrefs"
 import { SourceBlock } from "~/components/board/source-block"
 import { SourceGridSkeleton } from "~/components/board/source-block-skeleton"
 import { BoardHeader } from "~/components/signalboard/board-header"
@@ -21,24 +16,27 @@ import { RefreshProgress } from "~/components/signalboard/refresh-progress"
 import { StaggerGrid } from "~/components/signalboard/stagger-grid"
 import { Button } from "~/components/ui/button"
 import {
-  ALL_BOARD,
   FOCUS_BOARD,
   boardScopeId,
   getBoardGroups,
-  getLegacyBoardMeta,
   getTagBoardMeta,
   orderBoardSources,
   resolveBoardScope,
 } from "~/config/boards"
 import { useBoardSources } from "~/hooks/useBoardSources"
+import { useCreateTag } from "~/hooks/useCreateTag"
 import { formatUpdated, sourceDisplayName } from "~/lib/signal"
 import { type DropEdge, SOURCE_DRAG_MIME, reorderVisibleSourceIds } from "~/lib/source-order"
 import { cn } from "~/lib/utils"
 
 /**
- * One board page: board header + category pills + a source-block grid
- * (one card per source, in the original NewsNow layout). Shared by the "all"
- * board, the favorite board, the user tag boards and the legacy column URLs.
+ * One board page: board header + group pills + a source-block grid
+ * (one card per source, in the original NewsNow layout). Shared by the
+ * favorite board and the user tag boards.
+ *
+ * A board only ever loads the sources of its own scope: a tag board asks for
+ * the sources of that tag, never the whole catalog. A tag without sources
+ * therefore renders an onboarding state and issues no request at all.
  *
  * Cards can be dragged by their handle to reorder within a board; the order is
  * saved per board id in sourcePrefs.order. Dropping a card on a top-bar tag
@@ -53,15 +51,14 @@ export function BoardPage({ column }: { column: string }) {
   const [, setSourceManagerOpen] = useAtom(sourceManagerOpenAtom)
   const [prefs, setPrefs] = useAtom(sourcePrefsAtom)
   const primitiveMetadata = useAtomValue(primitiveMetadataAtom)
+  const { createTag } = useCreateTag({ openManager: true })
 
   const scope = useMemo(() => resolveBoardScope(column, prefs), [column, prefs])
 
   const meta = useMemo(() => {
     if (!scope) return null
-    if (scope.kind === "all") return ALL_BOARD
     if (scope.kind === "focus") return FOCUS_BOARD
-    if (scope.kind === "tag") return getTagBoardMeta(scope.tag)
-    return getLegacyBoardMeta(scope.column)
+    return getTagBoardMeta(scope.tag)
   }, [scope])
 
   const boardId = scope ? boardScopeId(scope) : column
@@ -70,10 +67,8 @@ export function BoardPage({ column }: { column: string }) {
 
   const sourceIds = useMemo<SourceID[]>(() => {
     if (!scope) return []
-    if (scope.kind === "all") return orderBoardSources("all", getAllSourceIds(prefs), prefs)
     if (scope.kind === "focus") return orderBoardSources("focus", primitiveMetadata.data.focus ?? [], prefs)
-    if (scope.kind === "tag") return orderBoardSources(scope.tag.id, getTagSourceIds(scope.tag.id, prefs), prefs)
-    return orderBoardSources(scope.column, metadata[scope.column].sources, prefs)
+    return orderBoardSources(scope.tag.id, getTagSourceIds(scope.tag.id, prefs), prefs)
   }, [scope, prefs, primitiveMetadata])
 
   const groups = useMemo(() => (scope ? getBoardGroups(scope, sourceIds) : []), [scope, sourceIds])
@@ -205,6 +200,8 @@ export function BoardPage({ column }: { column: string }) {
           description="这个标签可能已经被删除，去「更多」里重新创建一个吧。"
           actionLabel="打开更多"
           onAction={() => setSourceManagerOpen(true)}
+          secondaryActionLabel="新建标签"
+          onSecondaryAction={() => createTag()}
         />
       </section>
     )
@@ -214,16 +211,15 @@ export function BoardPage({ column }: { column: string }) {
     ? {
         title: "还没有收藏的来源",
         description: "在任意源卡片上点星标即可收藏，收藏的源会出现在这里。",
+        actionLabel: "打开更多",
+        secondaryActionLabel: "新建标签",
       }
-    : scope.kind === "tag"
-      ? {
-          title: `「${scope.tag.name}」标签下暂无来源`,
-          description: "在「更多」里给源勾选这个标签，勾选即加入。",
-        }
-      : {
-          title: "当前看板暂无来源",
-          description: "可以在「更多」里把源加入标签，或恢复默认分类。",
-        }
+    : {
+        title: `「${scope.tag.name}」标签下还没有源`,
+        description: "在「更多」里给源勾选这个标签，勾选即加入，这个信号台就会出现它的最新条目。",
+        actionLabel: "添加源",
+        secondaryActionLabel: "新建标签",
+      }
 
   return (
     <section className="w-full">
@@ -247,8 +243,10 @@ export function BoardPage({ column }: { column: string }) {
               <EmptyState
                 title={emptyCopy.title}
                 description={emptyCopy.description}
-                actionLabel="打开更多"
+                actionLabel={emptyCopy.actionLabel}
                 onAction={() => setSourceManagerOpen(true)}
+                secondaryActionLabel={emptyCopy.secondaryActionLabel}
+                onSecondaryAction={() => createTag()}
               />
             )
           : allFailed
@@ -267,8 +265,8 @@ export function BoardPage({ column }: { column: string }) {
               : visibleSourceIds.length === 0
                 ? (
                     <EmptyState
-                      title="当前分类暂无来源"
-                      description="这个分类下没有可显示的来源，可以查看全部来源。"
+                      title="当前分组暂无来源"
+                      description="这个分组下没有可显示的来源，切换到其他分组看看。"
                       actionLabel="查看全部"
                       onAction={() => setActiveTab("all")}
                     />

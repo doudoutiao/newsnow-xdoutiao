@@ -1,22 +1,21 @@
-import { fixedColumnIds, hiddenColumns, metadata } from "@shared/metadata"
 import { sources } from "@shared/sources"
-import type { ColumnID, SourceID } from "@shared/types"
+import type { SourceID } from "@shared/types"
 import { type SourcePrefs, type SourceTag, type TagGroupSet, applySourceOrder } from "~/atoms/sourcePrefs"
 
 /**
  * Board configuration for the tag boards
  * ---------------------------------------------------------------------------
- * The top navigation is the "all" board plus the user's tags. Every board
- * renders the same layout: a header, optional group pills and the grid of
- * source blocks.
+ * The top navigation holds the user's tags only. Every board renders the same
+ * layout: a header, optional group pills and the grid of source blocks.
  *
  * A tag may carry a group set, which is what makes the internal pills
  * (模型厂商 / 论文研究 / ...) follow the tag: the three default tags keep the
  * groups of the boards they replace, while a user-created tag starts flat.
+ * Only the groups that actually hold sources of the tag are listed.
  */
 
 export interface BoardMeta {
-  /** Board id: "all", "focus", a tag id or a legacy column id. */
+  /** Board id: "focus" or a tag id. */
   id: string
   navLabel: string
   eyebrow: string
@@ -118,17 +117,6 @@ const GROUP_SETS: Record<TagGroupSet, GroupDef[]> = {
   other: OTHER_GROUPS,
 }
 
-/** The board that lists every source, tagged or not. */
-export const ALL_BOARD: BoardMeta = {
-  id: "all",
-  navLabel: "全部",
-  eyebrow: "全部 · 来源",
-  title: "全部信号台",
-  question: "所有源都在这里，按你自己的标签整理。",
-  sourceVariant: "accent",
-  itemSourceVariant: "neutral",
-}
-
 /** The upstream "关注" board, holding the favorited sources. */
 export const FOCUS_BOARD: BoardMeta = {
   id: "focus",
@@ -153,48 +141,29 @@ export function getTagBoardMeta(tag: SourceTag): BoardMeta {
   }
 }
 
-/** Board meta for the legacy upstream columns that stay routable. */
-export function getLegacyBoardMeta(column: ColumnID): BoardMeta {
-  const name = metadata[column]?.name ?? column
-  return {
-    id: column,
-    navLabel: name,
-    eyebrow: "NewsNow",
-    title: name,
-    question: "当前列收录的实时资讯。",
-    sourceVariant: "accent",
-    itemSourceVariant: "accent",
-  }
-}
-
 export type BoardScope =
-  | { kind: "all" }
   | { kind: "focus" }
   | { kind: "tag", tag: SourceTag }
-  | { kind: "legacy", column: ColumnID }
 
-/** Resolve a route segment into the board it should render. */
+/**
+ * Resolve a route segment into the board it should render. Only the favorite
+ * board and the user's tags are boards; a source that belongs to no tag is
+ * not shown on any board, only in the "More" dialog.
+ */
 export function resolveBoardScope(column: string, prefs: SourcePrefs): BoardScope | null {
-  if (column === "all") return { kind: "all" }
   if (column === "focus") return { kind: "focus" }
   const tag = prefs.tags.find(item => item.id === column)
   if (tag) return { kind: "tag", tag }
-  const legacy = [...fixedColumnIds, ...hiddenColumns] as readonly string[]
-  if (legacy.includes(column)) return { kind: "legacy", column: column as ColumnID }
   return null
 }
 
 /** The drag-order key of a board. */
 export function boardScopeId(scope: BoardScope): string {
   switch (scope.kind) {
-    case "all":
-      return "all"
     case "focus":
       return "focus"
     case "tag":
       return scope.tag.id
-    case "legacy":
-      return scope.column
   }
 }
 
@@ -212,8 +181,9 @@ function resolveGroupSources(def: GroupDef, sourceIds: SourceID[]): SourceID[] {
 
 /**
  * Group pills of a board. The groups follow the tag: a tag with a group set
- * keeps its groups, a tag without one lists its sources flat. Sources that
- * belong to no group land in a trailing "更多来源" group.
+ * keeps its groups, a tag without one lists its sources flat. Only the groups
+ * that hold sources of this tag are listed; sources that belong to no group
+ * land in a trailing "更多来源" group.
  */
 export function getBoardGroups(scope: BoardScope, sourceIds: SourceID[]): SourceGroup[] {
   const defs = scope.kind === "tag" && scope.tag.groups ? GROUP_SETS[scope.tag.groups] : []

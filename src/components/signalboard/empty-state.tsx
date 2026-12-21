@@ -10,6 +10,9 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   description?: string
   actionLabel?: string
   onAction?: () => void
+  /** Optional second, less prominent action. */
+  secondaryActionLabel?: string
+  onSecondaryAction?: () => void
 }
 
 export function EmptyState({
@@ -17,6 +20,8 @@ export function EmptyState({
   description = "当前筛选条件下没有可显示的条目。",
   actionLabel = "清除筛选",
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
   className,
   ...props
 }: EmptyStateProps) {
@@ -33,11 +38,24 @@ export function EmptyState({
       </span>
       <span className="text-panel font-medium text-ink">{title}</span>
       <span className="max-w-[34ch] text-dense leading-relaxed text-ink-2">{description}</span>
-      {onAction
+      {onAction || onSecondaryAction
         ? (
-            <Button variant="default" size="sm" onClick={onAction}>
-              {actionLabel}
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {onAction
+                ? (
+                    <Button variant="default" size="sm" onClick={onAction}>
+                      {actionLabel}
+                    </Button>
+                  )
+                : null}
+              {onSecondaryAction
+                ? (
+                    <Button variant="ghost" size="sm" onClick={onSecondaryAction}>
+                      {secondaryActionLabel}
+                    </Button>
+                  )
+                : null}
+            </div>
           )
         : null}
     </div>

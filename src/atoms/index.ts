@@ -19,11 +19,17 @@ export const focusSourcesAtom = atom((get) => {
   })
 })
 
-/** The board that is currently open ("all", "focus", a tag id or a column). */
-export const currentColumnIDAtom = atom<string>("all")
+/** The board that is currently open ("focus" or a tag id). */
+export const currentColumnIDAtom = atom<string>("")
 
 /** Whether the "More" source manager dialog is open. */
 export const sourceManagerOpenAtom = atom(false)
+
+/**
+ * The tag whose name field should be focused, set right after a tag was
+ * created so the user can name it without hunting for the row.
+ */
+export const focusTagIdAtom = atom<string | null>(null)
 
 export const goToTopAtom = atom({
   ok: false,
